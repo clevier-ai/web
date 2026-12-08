@@ -341,6 +341,23 @@ const mailHref = `mailto:hola@clevier.ai?subject=${encodeURIComponent(t.contact.
   }
 
   @media (max-width: 639px) {
+    /* Móvil: las secciones ya están en "Menú"; el pie se queda en marca, contacto y lo legal. */
+    .foot {
+      padding-block: 2.75rem 1rem;
+    }
+
+    .foot__main {
+      gap: 1.75rem;
+    }
+
+    .foot__main > nav.foot__col {
+      display: none;
+    }
+
+    .foot__bar {
+      margin-top: 2rem;
+    }
+
     .foot__links {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 1.5rem;

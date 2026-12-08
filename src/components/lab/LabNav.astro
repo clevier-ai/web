@@ -32,6 +32,9 @@ const {
       <nav class="menu__panel" aria-label={labels.navAria ?? "Secciones"}>
         {sections.map((s) => <a href={s.href} data-nav-link>{s.label}</a>)}
         <a href={cta}>{labels.contact}</a>
+        <div class="menu__foot">
+          <a href="mailto:hola@clevier.ai">hola@clevier.ai</a>
+        </div>
       </nav>
     </details>
     <a class="btn btn--sm" href={cta}>{labels.cta}</a>
@@ -138,27 +141,70 @@ const {
     display: inline;
   }
 
+  /* Menú móvil (solo existe por debajo de 640px): hoja a pantalla completa, la página queda detrás. */
   .menu__panel {
     position: absolute;
     top: 100%;
     left: 0;
     right: 0;
-    display: grid;
-    padding: 0.5rem var(--gutter) 1.5rem;
-    border-bottom: 1px solid var(--line);
-    background: var(--void);
-    box-shadow: 0 40px 60px -20px rgba(0, 0, 0, 0.8);
-    animation: lab-drop 260ms var(--ease) both;
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--nav-h));
+    padding: 1rem var(--gutter) max(1.75rem, env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background:
+      radial-gradient(ellipse 90% 45% at 50% 100%, rgba(77, 124, 255, 0.14), transparent 70%),
+      var(--void);
+    animation: lab-fade 220ms var(--ease-ui) both;
   }
 
-  .menu__panel a {
-    padding-block: 0.85rem;
+  .menu__panel > a {
+    padding-block: 1.05rem;
     border-bottom: 1px solid var(--line);
     color: var(--ink);
-    font: 600 1.5rem/1.1 var(--display);
+    font: 600 1.85rem/1.1 var(--display);
     font-variation-settings: var(--vars-heading);
     letter-spacing: -0.02em;
     text-decoration: none;
+    animation: lab-rise 420ms var(--ease) both;
+  }
+
+  .menu__panel > a:nth-child(2) {
+    animation-delay: 40ms;
+  }
+
+  .menu__panel > a:nth-child(3) {
+    animation-delay: 80ms;
+  }
+
+  .menu__panel > a:nth-child(4) {
+    animation-delay: 120ms;
+  }
+
+  .menu__panel > a:nth-child(5) {
+    animation-delay: 160ms;
+  }
+
+  .menu__foot {
+    margin-top: auto;
+    padding-top: 2rem;
+    animation: lab-fade 500ms var(--ease-ui) 200ms both;
+  }
+
+  .menu__foot a {
+    color: var(--ink);
+    font: 600 1.25rem/1.2 var(--display);
+    font-variation-settings: var(--vars-heading);
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  /* Con el menú abierto, la página no se desplaza por detrás */
+  :global(html:has(.menu[open])) {
+    overflow: hidden;
   }
 
   .menu__panel a.is-current {
@@ -177,7 +223,9 @@ const {
 
   @media (prefers-reduced-motion: reduce) {
     .nav,
-    .menu__panel {
+    .menu__panel,
+    .menu__panel > a,
+    .menu__foot {
       animation: none;
     }
   }
