@@ -1,0 +1,192 @@
+---
+interface Props {
+  lang?: string;
+  alternates?: { lang: string; href: string }[];
+  title: string;
+  description: string;
+  theme?: "dark" | "light";
+  fonts?: string;
+  fontshare?: string;
+  brandFonts?: boolean;
+  themeColor?: string;
+  /** Imagen para compartir (ruta absoluta desde /). Activa los metadatos Open Graph y Twitter. */
+  ogImage?: string;
+  /** URL canónica de la página (ruta desde /). */
+  path?: string;
+  /** true en las páginas públicas; el resto (pruebas de /lab) sale con noindex. */
+  index?: boolean;
+}
+
+const SITE = "https://clevier.ai";
+const locales: Record<string, string> = { es: "es_ES", ca: "ca_ES", en: "en_GB" };
+
+const {
+  lang = "es",
+  alternates = [],
+  title,
+  description,
+  theme = "dark",
+  fonts,
+  fontshare,
+  brandFonts = false,
+  themeColor = "#07080A",
+  ogImage,
+  path,
+  index = false,
+} = Astro.props;
+
+const ogLocale = locales[lang] ?? "es_ES";
+const abs = (href: string) => new URL(href, SITE).href;
+const xDefault = alternates.find((a) => a.lang === "es");
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  name: "Clevier",
+  url: SITE + "/",
+  email: "hola@clevier.ai",
+  image: ogImage && abs(ogImage),
+  description,
+  sameAs: ["https://www.linkedin.com/company/clevier"],
+  knowsLanguage: ["ca", "es", "en"],
+};
+
+if (brandFonts) {
+  await import("@fontsource-variable/fraunces/full.css");
+  await import("@fontsource/figtree/400.css");
+  await import("@fontsource/figtree/500.css");
+  await import("@fontsource/figtree/600.css");
+  await import("@fontsource/jetbrains-mono/400.css");
+  await import("@fontsource/jetbrains-mono/500.css");
+}
+---
+
+<!doctype html>
+<html lang={lang} data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {index && path ? <link rel="canonical" href={abs(path)} /> : <meta name="robots" content="noindex,nofollow" />}
+    <meta name="theme-color" content={themeColor} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={abs(a.href)} />)}
+    {index && xDefault && <link rel="alternate" hreflang="x-default" href={abs(xDefault.href)} />}
+    {index && <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />}
+    {theme === "dark" && <style is:inline set:html={`html{background:${themeColor};color-scheme:dark}`} />}
+    {
+      ogImage && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="Clevier" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          {path && <meta property="og:url" content={abs(path)} />}
+          <meta property="og:image" content={abs(ogImage)} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={title} />
+          <meta property="og:locale" content={ogLocale} />
+          {Object.entries(locales)
+            .filter(([l]) => l !== lang)
+            .map(([, loc]) => <meta property="og:locale:alternate" content={loc} />)}
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={description} />
+          <meta name="twitter:image" content={abs(ogImage)} />
+        </>
+      )
+    }
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    {
+      !brandFonts &&
+        (fontshare ? (
+          <>
+            <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+            <link href={fontshare} rel="stylesheet" />
+          </>
+        ) : (
+          <>
+            <link rel="preconnect" href="https://fonts.googleapis.com" />
+            <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+            <link
+              href={`https://fonts.googleapis.com/css2?family=${fonts ?? "Syne:wght@700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500"}&display=swap`}
+              rel="stylesheet"
+            />
+          </>
+        ))
+    }
+    <style is:global>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      a,
+      button,
+      summary {
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      img,
+      svg {
+        display: block;
+        max-width: 100%;
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      ol {
+        margin: 0;
+      }
+
+      ul,
+      ol {
+        padding: 0;
+        list-style: none;
+      }
+
+      :focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 3px;
+      }
+
+      /* Destinos de "saltar al contenido": reciben el foco sin marco */
+      [tabindex="-1"]:focus {
+        outline: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

@@ -8,6 +8,8 @@ export default defineConfig({
   adapter: cloudflare(),
   integrations: [
     sitemap({
+      // Las pruebas de diseño de /lab no se publican en el mapa del sitio.
+      filter: (page) => !new URL(page).pathname.startsWith("/lab"),
       i18n: {
         defaultLocale: "es",
         locales: {

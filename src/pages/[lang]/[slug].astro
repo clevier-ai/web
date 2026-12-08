@@ -1,5 +1,5 @@
 ---
-import Legal from "../../components/Legal.astro";
+import LabLegal from "../../components/lab/LabLegal.astro";
 import { langs, routes, type Lang, type LegalId } from "../../i18n/ui";
 
 export function getStaticPaths() {
@@ -25,4 +25,4 @@ interface Props {
 const { lang, kind } = Astro.props;
 ---
 
-<Legal lang={lang} kind={kind} />
+<LabLegal lang={lang} kind={kind} />

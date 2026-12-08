@@ -1,114 +1,200 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import { copy, routes, type Lang } from "../i18n/ui";
+/* 404 de clevier.ai.
+   Idea: la línea de la home al revés: sale recta y acaba enredada. "Este camino se ha liado."
+   Idioma: por la ruta (/ca, /en) o, si se sirve en el servidor, por Accept-Language. */
+import LabLayout from "../layouts/LabLayout.astro";
+import LabNav from "../components/lab/LabNav.astro";
+import LabConsent from "../components/lab/LabConsent.astro";
+import { untangle, smooth } from "../components/lab/untangle";
+import { labCopy, labPaths } from "../i18n/lab";
+import { copy, type Lang } from "../i18n/ui";
+import "../styles/lab.css";
 
-/** Pick the language from the path, or from Accept-Language. */
-const accept = Astro.request.headers.get("accept-language")?.toLowerCase() ?? "";
 const path = Astro.url.pathname;
+const accept = Astro.request.headers.get("accept-language")?.toLowerCase() ?? "";
 const lang: Lang =
   path.startsWith("/ca") || (!path.startsWith("/en") && accept.startsWith("ca"))
     ? "ca"
     : path.startsWith("/en") || accept.startsWith("en")
       ? "en"
       : "es";
-const t = copy[lang];
-const home = routes[lang].home;
-const mail = `mailto:hola@clevier.ai?subject=${encodeURIComponent(t.mailSubject)}&body=${encodeURIComponent(t.mailBody)}`;
+
+const t = labCopy[lang];
+const site = copy[lang];
+const home = labPaths[lang];
+const sections = ["#casos", "#metodo", "#oferta", "#preguntas"].map((h, i) => ({ href: `${home}${h}`, label: t.nav.sections[i] }));
+const eyebrow = "Error 404";
+
+// Recta → bucle → lío → gran lío. Termina enredada, sin flecha.
+const lost = {
+  w: 1160,
+  h: 170,
+  y: 92,
+  d: smooth(
+    untangle(
+      92,
+      [
+        ["line", 10, 520, 3],
+        ["knot", 520, 550, 1, 12, 0],
+        ["line", 550, 660, 4],
+        ["knot", 660, 750, 5, 26, 1.1],
+        ["line", 750, 850, 5],
+        ["knot", 850, 1030, 12, 46, 1.3],
+      ],
+      9,
+    ),
+  ),
+};
 ---
 
-<BaseLayout lang={lang} page="home" title={t.notFoundTitle} description={t.notFoundLede}>
-  <section class="lost">
-    <div class="wrap lost__grid">
-      <p class="lost__code" aria-hidden="true">404</p>
-      <h1>{t.notFoundClaim}</h1>
-      <p class="lost__lede">{t.notFoundLede}</p>
-      <div class="lost__acciones">
-        <a class="btn" href={home}>{t.notFoundHome}</a>
-        <a class="salto" href={mail}>{t.write}</a>
+<LabLayout
+  lang={lang}
+  title={site.notFoundTitle}
+  description={site.notFoundLede}
+  theme="dark"
+  themeColor="#0B1120"
+  ogImage={lang === "es" ? "/og.png" : `/og-${lang}.png`}
+  brandFonts
+>
+  <div class="site">
+    <div class="fx fx--scan" aria-hidden="true"></div>
+    <div class="fx fx--grain" aria-hidden="true"></div>
+
+    <LabNav sections={sections} home={home} cta={`${home}#contacto`} labels={t.nav} />
+
+    <main class="lost" id="contenido" tabindex="-1">
+      <div class="wrap lost__in">
+        <p class="lost__eyebrow">{eyebrow}</p>
+        <h1>{site.notFoundClaim}</h1>
+        <p class="lost__lede">{site.notFoundLede}</p>
+        <div class="lost__actions">
+          <a class="btn" href={home}>{site.notFoundHome}</a>
+          <a class="link lost__mail" href={`mailto:hola@clevier.ai?subject=${encodeURIComponent(t.contact.subject)}`}>
+            hola@clevier.ai
+          </a>
+        </div>
+
+        <svg class="lost__art" viewBox={`0 0 ${lost.w} ${lost.h}`} fill="none" aria-hidden="true">
+          <circle cx="10" cy={lost.y} r="3.5" />
+          <path d={lost.d} pathLength="1" />
+        </svg>
       </div>
-    </div>
-  </section>
-</BaseLayout>
+    </main>
+
+    <LabConsent {...site.consent} title={t.consent.title} more={t.consent.more} moreHref={t.legalHrefs[2]} />
+  </div>
+</LabLayout>
 
 <style>
-  /* Dirección — 404
-     Idea: cartel breve, mismo papel seco + glow; el 404 es tipografía, no ilustración
-     Tipo: Fraunces para el número y el claim; Figtree para la frase
-     Rechazos: astronauta, glitch, “oops”, dos botones del mismo peso */
-
   .lost {
-    min-height: calc(100dvh - 8rem);
+    position: relative;
+    isolation: isolate;
     display: grid;
-    align-content: center;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: calc(var(--nav-h) + 3rem) 3rem;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 70% 55% at 50% 100%, rgba(77, 124, 255, 0.2), rgba(26, 63, 191, 0.06) 55%, transparent 80%),
+      var(--void);
   }
 
-  .lost__grid {
-    display: grid;
-    row-gap: 1.15rem;
-    padding-block: clamp(2.5rem, 8vw, 5rem) clamp(3rem, 8vw, 5rem);
+  /* Rejilla de puntos que revela la luz (como el hero y el contacto) */
+  .lost::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle, rgba(170, 195, 255, 0.24) 1px, transparent 1.5px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 60% 70% at 50% 100%, #000 5%, rgba(0, 0, 0, 0.35) 45%, transparent 75%);
   }
 
-  .lost__code {
-    font: 700 clamp(4.5rem, 2rem + 12vw, 9rem) / 0.85 var(--clv-font-display);
-    font-variation-settings: var(--clv-display-vars);
-    letter-spacing: -0.06em;
-    color: color-mix(in srgb, var(--clv-text) 14%, transparent);
-    user-select: none;
+  .lost__eyebrow {
+    color: var(--mute);
+    font: 500 0.75rem/1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
-  h1 {
-    max-width: 14em;
-    font: 700 clamp(1.85rem, 1rem + 2.8vw, 3.25rem) / 1.02 var(--clv-font-display);
-    font-variation-settings: var(--clv-display-vars);
+  .lost h1 {
+    max-width: 16ch;
+    margin-top: 1.1rem;
+    font: 600 var(--fs-poster) / 1 var(--display);
+    font-variation-settings: var(--vars-poster);
     letter-spacing: -0.035em;
     text-wrap: balance;
   }
 
   .lost__lede {
-    max-width: 34rem;
-    font-size: 1.125rem;
-    line-height: 1.5;
-    color: var(--clv-text-secondary);
+    max-width: 46ch;
+    margin-top: 1.25rem;
+    color: var(--mute);
+    font-size: var(--fs-lead);
+    text-wrap: pretty;
   }
 
-  .lost__acciones {
+  .lost__actions {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 22px;
-    margin-top: 0.35rem;
+    gap: 1rem 1.5rem;
+    margin-top: 2rem;
   }
 
-  .salto {
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    font-size: 1.0625rem;
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.18em;
-    text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
-    transition: text-decoration-color var(--dur-1) var(--ease-std);
+  .lost__mail {
+    color: var(--ink);
+    font-weight: 600;
   }
 
-  .salto:hover,
-  .salto:focus-visible {
-    text-decoration-color: currentColor;
+  .lost__art {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: clamp(3rem, 2rem + 5vw, 5.5rem);
+    overflow: visible;
   }
 
-  @media (max-width: 799px) {
-    .lost__grid {
-      row-gap: 1rem;
-      padding-block: 2rem 3rem;
+  .lost__art path {
+    stroke: rgba(238, 242, 255, 0.85);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .lost__art circle {
+    fill: var(--ink);
+  }
+
+  /* El trazo se dibuja una vez al entrar: del punto al lío */
+  @media (prefers-reduced-motion: no-preference) {
+    .lost__art path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: lost-draw 2.4s var(--ease) 300ms forwards;
     }
 
-    h1 {
-      font-size: clamp(1.65rem, 1.1rem + 2.5vw, 2.2rem);
+    .lost__in > :not(svg) {
+      animation: lab-rise 700ms var(--ease) both;
     }
 
-    .lost__lede {
-      font-size: 1.05rem;
-      line-height: 1.55;
+    .lost__in > :nth-child(2) {
+      animation-delay: 80ms;
+    }
+
+    .lost__in > :nth-child(3) {
+      animation-delay: 160ms;
+    }
+
+    .lost__in > :nth-child(4) {
+      animation-delay: 240ms;
+    }
+  }
+
+  @keyframes lost-draw {
+    to {
+      stroke-dashoffset: 0;
     }
   }
 </style>

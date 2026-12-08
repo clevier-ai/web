@@ -1,0 +1,234 @@
+/* Clevier — base compartida de la web (tokens, lockup, botones, CRT).
+   Las clases van bajo .site para no filtrarse. */
+
+.site {
+  --void: #0b1120;
+  --surface: #121a2b;
+  --ink: #eef2ff;
+  --ink-2: rgba(238, 242, 255, 0.8);
+  --mute: #adb5c6;
+  --line: rgba(238, 242, 255, 0.12);
+  --line-2: rgba(238, 242, 255, 0.2);
+  --rule: rgba(238, 242, 255, 0.42);
+  --blue: #4d7cff;
+  --blue-hi: #6a92ff;
+  /* Fondo de botón: más profundo que --blue para que el texto blanco pase AA (5.15:1; hover 4.67:1). */
+  --cta: #3163e8;
+  --cta-hi: #3a6af0;
+  --teal: #3ddea8;
+  --error: #ff8a95;
+
+  --display: "Fraunces Variable", "Fraunces", Georgia, serif;
+  --font: "Figtree", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --vars-poster: "SOFT" 50, "opsz" 144, "wght" 600;
+  --vars-display: "SOFT" 40, "opsz" 72, "wght" 600;
+  --vars-heading: "SOFT" 30, "opsz" 30, "wght" 600;
+
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
+  --fs-h3: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
+  --fs-h2: clamp(1.75rem, 1.35rem + 1.3vw, 2.35rem);
+  --fs-poster: clamp(2.35rem, 1.2rem + 4.2vw, 4.75rem);
+
+  --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --nav-h: 64px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-ui: cubic-bezier(0.4, 0, 0.2, 1);
+
+  position: relative;
+  overflow-x: clip;
+  color: var(--ink);
+  background: var(--void);
+  font: 400 1.0625rem/1.55 var(--font);
+}
+
+.site .wrap {
+  width: min(1160px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+/* ── CRT / grano: encima de todo, muy bajo. Sin mix-blend-mode: así el scroll no repinta. ── */
+.site .fx {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+
+.site .fx--scan {
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.5) 2px 3px);
+  opacity: 0.07;
+}
+
+.site .fx--grain {
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Lockup CL + evier (proporciones de la web original) ── */
+.site .lockup {
+  display: inline-flex;
+  align-items: flex-end;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.site .lockup img {
+  width: auto;
+  height: 1.15em;
+  margin-right: -0.09em;
+  filter: brightness(0) invert(1);
+  transform: translateY(-0.04em);
+  transition: transform 220ms var(--ease);
+}
+
+.site .lockup span {
+  font-family: var(--display);
+  font-weight: 700;
+  font-variation-settings: "SOFT" 35, "opsz" 28, "wght" 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  transform: translateY(-0.04em);
+  transition: transform 220ms var(--ease);
+}
+
+.site a.lockup:hover img,
+.site a.lockup:hover span {
+  transform: translateY(calc(-0.04em - 2px));
+}
+
+/* Solo para lectores de pantalla */
+.site .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── Saltar al contenido: invisible hasta que se tabula ── */
+.site .skip {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 80;
+  padding: 0.7rem 1.1rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--void);
+  font: 600 var(--fs-sm) / 1 var(--font);
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 160ms var(--ease);
+}
+
+.site .skip:focus-visible {
+  transform: none;
+  outline: 2px solid var(--cta-hi);
+  outline-offset: 2px;
+}
+
+/* ── Botones y enlaces ── */
+.site .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  padding: 0 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cta);
+  color: #fff;
+  font: 600 1rem/1 var(--font);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 10px 30px -12px rgba(77, 124, 255, 0.9);
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease),
+    background-color 160ms var(--ease-ui),
+    box-shadow 160ms var(--ease-ui);
+}
+
+.site .btn:hover {
+  background: var(--cta-hi);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 14px 34px -12px rgba(77, 124, 255, 1);
+}
+
+.site .btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.site .btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.site .btn:disabled {
+  opacity: 0.65;
+  cursor: progress;
+  transform: none;
+}
+
+.site .btn--sm {
+  min-height: 40px;
+  padding: 0 1.05rem;
+  font-size: var(--fs-sm);
+}
+
+.site .link {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+
+.site .link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.15em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 240ms var(--ease);
+}
+
+.site .link:hover::after,
+.site .link:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@keyframes lab-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes lab-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lab-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}

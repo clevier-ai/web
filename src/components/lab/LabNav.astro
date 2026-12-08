@@ -1,0 +1,230 @@
+---
+interface Props {
+  sections: { href: string; label: string }[];
+  home?: string;
+  cta?: string;
+  labels?: { menu: string; close: string; cta: string; contact: string; home: string; skip?: string; navAria?: string };
+}
+
+const {
+  sections,
+  home = "/lab",
+  cta = "#contacto",
+  labels = { menu: "Menú", close: "Cerrar", cta: "Hablemos", contact: "Contacto", home: "Clevier, inicio" },
+} = Astro.props;
+---
+
+<a class="skip" href="#contenido">{labels.skip ?? "Saltar al contenido"}</a>
+<header class="nav" data-nav>
+  <div class="wrap nav__in">
+    <a class="lockup nav__brand" href={home} aria-label={labels.home}>
+      <img src="/brand/cl-angle-67deg-ink.svg" alt="" width="405" height="354" />
+      <span aria-hidden="true">evier</span>
+    </a>
+    <nav class="nav__links" aria-label={labels.navAria ?? "Secciones"}>
+      {sections.map((s) => <a class="link" href={s.href} data-nav-link>{s.label}</a>)}
+    </nav>
+    <details class="menu" data-menu>
+      <summary>
+        <span class="menu__open">{labels.menu}</span>
+        <span class="menu__close">{labels.close}</span>
+      </summary>
+      <nav class="menu__panel" aria-label={labels.navAria ?? "Secciones"}>
+        {sections.map((s) => <a href={s.href} data-nav-link>{s.label}</a>)}
+        <a href={cta}>{labels.contact}</a>
+      </nav>
+    </details>
+    <a class="btn btn--sm" href={cta}>{labels.cta}</a>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    border-bottom: 1px solid transparent;
+    transition: border-color 240ms var(--ease-ui);
+    animation: lab-rise 600ms var(--ease) both;
+  }
+
+  .nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--void);
+    opacity: 0;
+    transition: opacity 240ms var(--ease-ui);
+  }
+
+  .nav.is-scrolled,
+  .nav:has(.menu[open]) {
+    border-bottom-color: var(--line);
+  }
+
+  .nav.is-scrolled::before,
+  .nav:has(.menu[open])::before {
+    opacity: 1;
+  }
+
+  .nav__in {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: var(--nav-h);
+  }
+
+  .nav__brand {
+    margin-right: auto;
+    font-size: 1.5rem;
+  }
+
+  .nav__links {
+    display: none;
+    gap: 1.75rem;
+    margin-right: 1rem;
+    color: var(--mute);
+    font: 500 var(--fs-sm) / 1 var(--font);
+  }
+
+  .nav__links a {
+    padding-block: 0.5rem;
+    transition: color 200ms var(--ease-ui);
+  }
+
+  .nav__links a:hover,
+  .nav__links a.is-current {
+    color: var(--ink);
+  }
+
+  .nav__links a::after {
+    bottom: 0.25rem;
+  }
+
+  .nav__links a.is-current::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+
+  .menu summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 0.95rem;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    color: var(--ink);
+    font: 500 var(--fs-sm) / 1 var(--font);
+    list-style: none;
+    cursor: pointer;
+    transition: border-color 160ms var(--ease-ui);
+  }
+
+  .menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .menu summary:hover {
+    border-color: var(--rule);
+  }
+
+  .menu__close,
+  .menu[open] .menu__open {
+    display: none;
+  }
+
+  .menu[open] .menu__close {
+    display: inline;
+  }
+
+  .menu__panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: grid;
+    padding: 0.5rem var(--gutter) 1.5rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--void);
+    box-shadow: 0 40px 60px -20px rgba(0, 0, 0, 0.8);
+    animation: lab-drop 260ms var(--ease) both;
+  }
+
+  .menu__panel a {
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    font: 600 1.5rem/1.1 var(--display);
+    font-variation-settings: var(--vars-heading);
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+
+  .menu__panel a.is-current {
+    color: var(--mute);
+  }
+
+  @media (min-width: 640px) {
+    .nav__links {
+      display: flex;
+    }
+
+    .menu {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav,
+    .menu__panel {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>("[data-nav]");
+  if (nav) {
+    const links = [...nav.querySelectorAll<HTMLAnchorElement>("[data-nav-link]")];
+    const targets = [...new Set(links.map((a) => a.hash))]
+      .map((h) => document.querySelector<HTMLElement>(h))
+      .filter((el): el is HTMLElement => !!el);
+
+    // Estado de la barra + sección actual: un solo rAF por frame de scroll.
+    let queued = false;
+    const sync = () => {
+      queued = false;
+      nav.classList.toggle("is-scrolled", scrollY > 24);
+
+      // Sección actual: la última cuyo inicio ya pasó el 40% de la pantalla.
+      let current = "";
+      for (const t of targets) if (t.getBoundingClientRect().top < innerHeight * 0.4) current = `#${t.id}`;
+      for (const a of links) a.classList.toggle("is-current", a.hash === current);
+    };
+    const onScroll = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(sync);
+      }
+    };
+    sync();
+    addEventListener("scroll", onScroll, { passive: true });
+    addEventListener("resize", onScroll, { passive: true });
+  }
+
+  // Menú móvil: se cierra al elegir, con Escape o al tocar fuera.
+  const menu = document.querySelector<HTMLDetailsElement>("[data-menu]");
+  if (menu) {
+    menu.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => (menu.open = false)));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menu.open) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+  }
+</script>

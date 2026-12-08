@@ -1,0 +1,809 @@
+---
+/* Hero de /lab con fondos intercambiables.
+   La web usa uno (variants=["…"]); /lab/fondos carga todos para comparar. */
+export type HeroVariant = "campo" | "flujo" | "registro" | "matriz" | "circuito" | "halo";
+
+interface Props {
+  variants: HeroVariant[];
+  active?: HeroVariant;
+  copy?: { title: string; cta: string; factsLabel: string; facts: { b: string; r: string }[] };
+}
+
+const {
+  variants,
+  active = variants[0],
+  copy = {
+    title: "Automatización que se queda en tu empresa.",
+    cta: "Cuéntanos qué se repite",
+    factsLabel: "Compromisos",
+    facts: [
+      { b: "Precio cerrado", r: "antes de construir." },
+      { b: "En semanas,", r: "con un caso vuestro." },
+      { b: "Sin dependencia:", r: "la herramienta se queda." },
+    ],
+  },
+} = Astro.props;
+const has = (v: HeroVariant) => variants.includes(v);
+const facts = copy.facts;
+
+/* ── A · Flujo: carriles horizontales, paquetes que pasan por estaciones ── */
+const stations = [14, 27, 73, 86];
+const lanes = Array.from({ length: 28 }, (_, i) => {
+  const y = 11 + i * (82 / 27);
+  const edge = Math.min(1, Math.abs(y - 50) / 42);
+  const s1 = (i * 37 + 11) % 100;
+  const s2 = (i * 53 + 29) % 100;
+  return {
+    y: y.toFixed(2),
+    line: (0.035 + edge * 0.07).toFixed(3),
+    pk: (0.3 + edge * 0.55).toFixed(2),
+    node: i % 4 === 1 ? stations[(i >> 2) % stations.length] : null,
+    sparse: i % 2 === 1,
+    packets: [s1, ...(s1 % 3 === 0 ? [] : [s2])].map((s) => ({
+      w: 40 + Math.round((s * 1.9) % 150),
+      t: (9 + (s % 9) * 1.4).toFixed(1),
+      dl: (-((s * 7) % 23) * 0.8).toFixed(1),
+    })),
+  };
+});
+
+/* ── B · Registro: el trabajo escrito, subiendo despacio en columnas ── */
+const pool = [
+  ["Correo", "Factura de proveedor registrada en el ERP", "ok"],
+  ["Pedidos", "Pedido de WhatsApp pasado a la hoja", "ok"],
+  ["Admin", "Adjuntos clasificados. Bandeja limpia", "ok"],
+  ["Dirección", "Informe semanal listo en Drive", "ok"],
+  ["Correo", "Urgente derivado a una persona", "human"],
+  ["Pedidos", "Cliente avisado del estado de su pedido", "ok"],
+] as const;
+const fmt = (m: number) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+const columns = [0, 1, 2, 3].map((c) => {
+  let m = 8 * 60 + 10 + c * 41;
+  const rows = Array.from({ length: 16 }, (_, i) => {
+    const [area, line, st] = pool[(i + c * 2) % pool.length];
+    m += 2 + ((i + c) % 3);
+    return { t: fmt(m), area, line, st, hi: (i + c) % 5 === 2 };
+  });
+  return { rows, dur: [92, 120, 104, 136][c] };
+});
+
+/* ── D · Circuito: de vuestras herramientas a su destino, por un proceso ── */
+type Pt = [number, number];
+const rounded = (pts: Pt[], r = 14) => {
+  let d = `M${pts[0][0]} ${pts[0][1]}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const [x0, y0] = pts[i - 1];
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[i + 1];
+    const d1 = Math.hypot(x1 - x0, y1 - y0);
+    const d2 = Math.hypot(x2 - x1, y2 - y1);
+    const rr = Math.min(r, d1 / 2, d2 / 2);
+    const ax = x1 - ((x1 - x0) / d1) * rr;
+    const ay = y1 - ((y1 - y0) / d1) * rr;
+    const bx = x1 + ((x2 - x1) / d2) * rr;
+    const by = y1 + ((y2 - y1) / d2) * rr;
+    d += ` L${ax.toFixed(1)} ${ay.toFixed(1)} Q${x1} ${y1} ${bx.toFixed(1)} ${by.toFixed(1)}`;
+  }
+  const [lx, ly] = pts[pts.length - 1];
+  return `${d} L${lx} ${ly}`;
+};
+const circuitDesk = {
+  vb: "0 0 1440 900",
+  routes: [
+    { pts: [[-20, 120], [250, 120], [250, 200], [1190, 200], [1190, 120], [1460, 120]] as Pt[], t: 11, dl: 0 },
+    { pts: [[-20, 300], [330, 300], [330, 200]] as Pt[], t: 7, dl: -3 },
+    { pts: [[1110, 200], [1110, 300], [1460, 300]] as Pt[], t: 6, dl: -1.5 },
+    { pts: [[-20, 790], [250, 790], [250, 710], [1190, 710], [1190, 790], [1460, 790]] as Pt[], t: 12, dl: -6 },
+    { pts: [[-20, 610], [330, 610], [330, 710]] as Pt[], t: 7.5, dl: -5 },
+    { pts: [[1110, 710], [1110, 610], [1460, 610]] as Pt[], t: 6.5, dl: -2 },
+  ],
+  nodes: [[330, 200], [1110, 200], [720, 200], [330, 710], [1110, 710], [720, 710]] as Pt[],
+  labels: [
+    { x: 24, y: 108, s: "Correo", a: "start" },
+    { x: 24, y: 288, s: "Hojas", a: "start" },
+    { x: 24, y: 598, s: "WhatsApp", a: "start" },
+    { x: 24, y: 778, s: "PDFs", a: "start" },
+    { x: 1416, y: 108, s: "ERP", a: "end" },
+    { x: 1416, y: 288, s: "CRM", a: "end" },
+    { x: 1416, y: 598, s: "Informes", a: "end" },
+    { x: 1416, y: 778, s: "Drive", a: "end" },
+  ],
+};
+const circuitMob = {
+  vb: "0 0 390 844",
+  routes: [
+    { pts: [[-10, 120], [130, 120], [130, 170], [400, 170]] as Pt[], t: 6, dl: 0 },
+    { pts: [[-10, 215], [70, 215], [70, 170]] as Pt[], t: 4, dl: -2 },
+    { pts: [[300, 170], [300, 120], [400, 120]] as Pt[], t: 3.5, dl: -1 },
+    { pts: [[-10, 640], [130, 640], [130, 590], [400, 590]] as Pt[], t: 6.5, dl: -3 },
+    { pts: [[300, 590], [300, 545], [400, 545]] as Pt[], t: 3.8, dl: -0.5 },
+  ],
+  nodes: [[70, 170], [300, 170], [300, 590]] as Pt[],
+  labels: [
+    { x: 16, y: 110, s: "Correo", a: "start" },
+    { x: 16, y: 205, s: "Hojas", a: "start" },
+    { x: 374, y: 110, s: "ERP", a: "end" },
+    { x: 16, y: 630, s: "WhatsApp", a: "start" },
+    { x: 374, y: 535, s: "Drive", a: "end" },
+  ],
+};
+const circuits = [
+  { cls: "circuit circuit--desk", ...circuitDesk },
+  { cls: "circuit circuit--mob", ...circuitMob },
+];
+---
+
+<section class="hero" id="contenido" tabindex="-1" data-variant={active} data-hero aria-labelledby="hero-title">
+  <div class="hero__bg" aria-hidden="true">
+    {
+      has("flujo") && (
+        <div class="bg bg--flujo">
+          {lanes.map((l) => (
+            <div class:list={["lane", { "lane--sparse": l.sparse }]} style={`--y:${l.y}%;--line:${l.line};--pk:${l.pk}`}>
+              {l.node !== null && <i class="lane__node" style={`--nx:${l.node}%`} />}
+              {l.packets.map((p) => (
+                <span style={`--w:${p.w}px;--t:${p.t}s;--dl:${p.dl}s`} />
+              ))}
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      has("registro") && (
+        <div class="bg bg--registro">
+          {columns.map((c, ci) => (
+            <div class:list={["col", `col--${ci}`]}>
+              <ul style={`--dur:${c.dur}s`}>
+                {[...c.rows, ...c.rows].map((r) => (
+                  <li class:list={{ hi: r.hi, human: r.st === "human" }}>
+                    <time>{r.t}</time> {r.area} · {r.line}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      has("matriz") && (
+        <div class="bg bg--matriz">
+          <div class="dots" />
+          <div class="sweep">
+            <div class="dots dots--hi" />
+          </div>
+        </div>
+      )
+    }
+
+    {
+      has("circuito") && (
+        <div class="bg bg--circuito">
+          {circuits.map((c) => (
+            <svg class={c.cls} viewBox={c.vb} preserveAspectRatio="xMidYMid slice">
+              {c.routes.map((r) => (
+                <path class="route" d={rounded(r.pts)} />
+              ))}
+              {c.routes.map((r) => (
+                <path class="pk" d={rounded(r.pts)} pathLength="100" style={`--t:${r.t}s;--dl:${r.dl}s`} />
+              ))}
+              {c.nodes.map(([x, y]) => (
+                <rect class="node" x={x - 5} y={y - 5} width="10" height="10" rx="2" />
+              ))}
+              {c.labels.map((l) => (
+                <text x={l.x} y={l.y} text-anchor={l.a}>
+                  {l.s}
+                </text>
+              ))}
+            </svg>
+          ))}
+        </div>
+      )
+    }
+
+    {
+      has("campo") && (
+        <div class="bg bg--campo">
+          <div class="orb orb--a" />
+          <div class="orb orb--b" />
+          <div class="field">
+            <div class="dots" />
+            <div class="sweep">
+              <div class="dots dots--hi" />
+            </div>
+          </div>
+          <div class="floor">
+            <div class="floor__plane" />
+          </div>
+          <div class="horizon" />
+        </div>
+      )
+    }
+
+    {
+      has("halo") && (
+        <div class="bg bg--halo">
+          <div class="orb orb--a" />
+          <div class="orb orb--b" />
+          <div class="horizon" />
+        </div>
+      )
+    }
+  </div>
+  <div class="hero__veil" aria-hidden="true"></div>
+
+  <div class="wrap hero__body" data-hero-body>
+    <p class="lockup hero__mark" aria-label="Clevier">
+      <img src="/brand/cl-angle-67deg-ink.svg" alt="" width="405" height="354" />
+      <span aria-hidden="true">evier</span>
+    </p>
+    <h1 class="hero__title" id="hero-title">{copy.title}</h1>
+    <a class="btn hero__cta" href="#contacto">{copy.cta}</a>
+  </div>
+
+  <ul class="wrap hero__facts" aria-label={copy.factsLabel}>
+    {
+      facts.map((f) => (
+        <li>
+          <strong>{f.b}</strong> {f.r}
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    min-height: 100svh;
+    padding-top: var(--nav-h);
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+  }
+
+  .bg {
+    display: none;
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero[data-variant="campo"] .bg--campo,
+  .hero[data-variant="flujo"] .bg--flujo,
+  .hero[data-variant="registro"] .bg--registro,
+  .hero[data-variant="matriz"] .bg--matriz,
+  .hero[data-variant="circuito"] .bg--circuito,
+  .hero[data-variant="halo"] .bg--halo {
+    display: block;
+  }
+
+  .hero__veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 42% 30% at 50% 47%, rgba(3, 5, 10, 0.94), rgba(3, 5, 10, 0.6) 55%, transparent 80%),
+      radial-gradient(ellipse 75% 50% at 50% 105%, rgba(77, 124, 255, 0.16), transparent 70%),
+      radial-gradient(ellipse 60% 40% at 50% -10%, rgba(77, 124, 255, 0.08), transparent 70%),
+      linear-gradient(180deg, rgba(3, 5, 10, 0.4), transparent 18%, transparent 75%, var(--void) 98%);
+  }
+
+  .hero[data-variant="halo"] .hero__veil,
+  .hero[data-variant="campo"] .hero__veil {
+    background: linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--void) 70%, transparent) 86%, var(--void) 100%);
+  }
+
+  /* ── Contenido ── */
+  .hero__body {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    padding-block: 2.5rem 3rem;
+    text-align: center;
+  }
+
+  .hero__mark {
+    font-size: clamp(3.4rem, 1.4rem + 8.2vw, 9rem);
+    animation: lab-rise 800ms var(--ease) 80ms both;
+  }
+
+  .hero__mark span {
+    font-variation-settings: "SOFT" 40, "opsz" 96, "wght" 700;
+    text-shadow:
+      -1px 0 rgba(255, 70, 110, 0.32),
+      1px 0 rgba(60, 255, 230, 0.26),
+      0 0 40px rgba(158, 197, 255, 0.28);
+  }
+
+  .hero__mark img {
+    filter: brightness(0) invert(1) drop-shadow(-1px 0 rgba(255, 70, 110, 0.32))
+      drop-shadow(1px 0 rgba(60, 255, 230, 0.26)) drop-shadow(0 0 28px rgba(158, 197, 255, 0.25));
+  }
+
+  .hero__title {
+    max-width: 16ch;
+    margin-top: clamp(1.1rem, 0.8rem + 1.5vw, 2.25rem);
+    font: 600 clamp(2.15rem, 1.65rem + 1.4vw, 2.75rem) / 1.05 var(--display);
+    font-variation-settings: var(--vars-display);
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+    animation: lab-rise 800ms var(--ease) 200ms both;
+  }
+
+  .hero__cta {
+    margin-top: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+    animation: lab-rise 800ms var(--ease) 300ms both;
+  }
+
+  .hero__facts {
+    display: grid;
+    border-top: 1px solid var(--line);
+    color: var(--mute);
+    font-size: var(--fs-sm);
+    animation: lab-fade 900ms var(--ease-ui) 450ms both;
+  }
+
+  .hero__facts li {
+    padding: 0.8rem 0;
+  }
+
+  .hero__facts li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .hero__facts strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ── A · Flujo ── */
+  .bg--flujo {
+    mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .lane {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: var(--y);
+    height: 1px;
+    background: rgba(170, 195, 255, var(--line));
+  }
+
+  .lane span {
+    position: absolute;
+    top: -0.5px;
+    left: 0;
+    width: var(--w);
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, rgba(109, 147, 255, 0), rgba(109, 147, 255, 0.6) 75%, #dfe8ff);
+    opacity: var(--pk);
+    transform: translateX(calc(var(--w) * 4 + 8vw));
+    animation: flow var(--t) linear var(--dl) infinite;
+  }
+
+  .lane span::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: -1px;
+    width: 3px;
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 50%;
+    background: #f4f7ff;
+    box-shadow: 0 0 8px 1px rgba(109, 147, 255, 0.65);
+  }
+
+  .lane__node {
+    position: absolute;
+    top: -3px;
+    left: var(--nx);
+    width: 7px;
+    height: 7px;
+    border: 1px solid rgba(238, 242, 255, calc(var(--pk) * 0.6));
+    background: var(--void);
+  }
+
+  @keyframes flow {
+    from {
+      transform: translateX(-22vw);
+    }
+    to {
+      transform: translateX(112vw);
+    }
+  }
+
+  /* ── B · Registro ── */
+  .bg--registro {
+    mask-image: linear-gradient(180deg, transparent 4%, #000 22%, #000 78%, transparent 96%);
+  }
+
+  .col {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 21%;
+    overflow: hidden;
+  }
+
+  .col--0 {
+    left: 3%;
+  }
+  .col--1 {
+    left: 26%;
+    opacity: 0.35;
+  }
+  .col--2 {
+    left: 53%;
+    opacity: 0.35;
+  }
+  .col--3 {
+    left: 76%;
+  }
+
+  .col ul {
+    animation: climb var(--dur) linear infinite;
+  }
+
+  .col li {
+    overflow: hidden;
+    color: rgba(170, 195, 255, 0.13);
+    font: 400 0.75rem/2.3 var(--mono);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .col time {
+    color: rgba(170, 195, 255, 0.22);
+  }
+
+  .col li.hi {
+    color: rgba(238, 242, 255, 0.42);
+  }
+
+  .col li.hi::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 0.6em;
+    border-radius: 50%;
+    background: var(--teal);
+    vertical-align: middle;
+  }
+
+  .col li.hi.human::before {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--ink);
+  }
+
+  @keyframes climb {
+    to {
+      transform: translateY(-50%);
+    }
+  }
+
+  /* ── C · Matriz ── */
+  .bg--matriz {
+    mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 40%, transparent 85%);
+  }
+
+  .dots {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(170, 195, 255, 0.2) 1px, transparent 1.5px);
+    background-size: 24px 24px;
+    background-position: 0 0;
+  }
+
+  .sweep {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 44vw;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 45%, #000 55%, transparent);
+    animation: sweep 13s linear infinite;
+  }
+
+  .dots--hi {
+    right: auto;
+    width: 100vw;
+    background-image: radial-gradient(circle, rgba(226, 236, 255, 1) 1.3px, rgba(109, 147, 255, 0.35) 2.4px, transparent 3.2px);
+    animation: sweep-back 13s linear infinite;
+  }
+
+  @keyframes sweep {
+    from {
+      transform: translateX(-44vw);
+    }
+    to {
+      transform: translateX(100vw);
+    }
+  }
+
+  @keyframes sweep-back {
+    from {
+      transform: translateX(44vw);
+    }
+    to {
+      transform: translateX(-100vw);
+    }
+  }
+
+  /* ── D · Circuito ── */
+  .circuit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .circuit--desk {
+    display: none;
+  }
+
+  .route {
+    fill: none;
+    stroke: rgba(170, 195, 255, 0.16);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .pk {
+    fill: none;
+    stroke: #dfe8ff;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 6 106;
+    stroke-dashoffset: 6;
+    vector-effect: non-scaling-stroke;
+    filter: drop-shadow(0 0 4px rgba(109, 147, 255, 0.9));
+    animation: dash var(--t) linear var(--dl) infinite;
+  }
+
+  .node {
+    fill: var(--void);
+    stroke: rgba(238, 242, 255, 0.4);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .circuit text {
+    fill: rgba(152, 161, 182, 0.75);
+    font: 500 13px var(--font);
+  }
+
+  @keyframes dash {
+    from {
+      stroke-dashoffset: 6;
+    }
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+
+  /* ── E · Halo ── */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+  }
+
+  .orb--a {
+    left: 50%;
+    top: 58%;
+    width: 120vmax;
+    height: 70vmax;
+    margin: -35vmax 0 0 -60vmax;
+    background: radial-gradient(closest-side, rgba(77, 124, 255, 0.34), rgba(26, 63, 191, 0.12) 55%, transparent);
+    animation: breathe 18s ease-in-out infinite alternate;
+  }
+
+  .orb--b {
+    left: 30%;
+    top: 30%;
+    width: 50vmax;
+    height: 36vmax;
+    margin: -18vmax 0 0 -25vmax;
+    background: radial-gradient(closest-side, rgba(158, 197, 255, 0.1), transparent);
+    animation: breathe 24s ease-in-out -8s infinite alternate-reverse;
+  }
+
+  .horizon {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 74%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(158, 197, 255, 0.5) 50%, transparent);
+    box-shadow: 0 0 24px 2px rgba(77, 124, 255, 0.35);
+  }
+
+  @keyframes breathe {
+    from {
+      transform: translate3d(-2%, 1%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(2%, -1%, 0) scale(1.06);
+    }
+  }
+
+  /* ── F · Campo (Matriz + Halo): la luz revela la rejilla; bajo el horizonte, un suelo de puntos ── */
+  .bg--campo .orb--a {
+    top: 64%;
+  }
+
+  .field {
+    position: absolute;
+    inset: 0 0 26% 0;
+    mask-image: radial-gradient(ellipse 62% 78% at 50% 100%, #000 10%, rgba(0, 0, 0, 0.45) 50%, transparent 82%);
+  }
+
+  .field .dots {
+    background-image: radial-gradient(circle, rgba(170, 195, 255, 0.3) 1px, transparent 1.5px);
+  }
+
+  .floor {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 74%;
+    bottom: 0;
+    overflow: hidden;
+    perspective: 260px;
+    perspective-origin: 50% 0;
+    mask-image: radial-gradient(ellipse 55% 130% at 50% 0%, #000 25%, rgba(0, 0, 0, 0.45) 55%, transparent 80%);
+  }
+
+  .floor__plane {
+    position: absolute;
+    left: -20%;
+    right: -20%;
+    top: -24px;
+    height: 400%;
+    background-image: radial-gradient(circle, rgba(190, 210, 255, 0.6) 1.3px, transparent 2px);
+    background-size: 26px 26px;
+    background-position: center 0;
+    transform: rotateX(62deg);
+    transform-origin: top center;
+    animation: approach 5s linear infinite;
+  }
+
+  @keyframes approach {
+    from {
+      transform: rotateX(62deg) translateY(0);
+    }
+    to {
+      transform: rotateX(62deg) translateY(26px);
+    }
+  }
+
+  /* ── Salida al hacer scroll: el hero se retira con el gesto, no por tiempo ── */
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .hero__body {
+        animation: hero-out linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 80svh;
+      }
+
+      .hero__bg {
+        animation: hero-dim linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100svh;
+      }
+    }
+  }
+
+  @keyframes hero-out {
+    to {
+      opacity: 0;
+      transform: translateY(-9vh);
+    }
+  }
+
+  @keyframes hero-dim {
+    to {
+      opacity: 0.25;
+      transform: translateY(12vh);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .lane--sparse,
+    .col--1,
+    .col--2 {
+      display: none;
+    }
+
+    .col {
+      opacity: 0.6;
+    }
+
+    .col--0 {
+      left: 4%;
+      width: 44%;
+    }
+
+    .col--3 {
+      left: 52%;
+      width: 44%;
+    }
+  }
+
+  @media (min-width: 640px) {
+    .circuit--desk {
+      display: block;
+    }
+
+    .circuit--mob {
+      display: none;
+    }
+  }
+
+  @media (min-width: 880px) {
+    .hero__facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .hero__facts li {
+      padding: 1.15rem 0;
+    }
+
+    .hero__facts li + li {
+      padding-left: 1.5rem;
+      border-top: 0;
+      border-left: 1px solid var(--line);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero__mark,
+    .hero__title,
+    .hero__cta,
+    .hero__facts,
+    .lane span,
+    .col ul,
+    .sweep,
+    .dots--hi,
+    .orb,
+    .floor__plane {
+      animation: none;
+    }
+
+    .lane:nth-child(3n) span {
+      transform: translateX(62vw);
+    }
+
+    .sweep {
+      transform: translateX(32vw);
+    }
+
+    .dots--hi {
+      transform: translateX(-32vw);
+    }
+
+    .pk {
+      animation: none;
+      stroke-dashoffset: -40;
+    }
+
+    .hero__mark span {
+      text-shadow: 0 0 40px rgba(158, 197, 255, 0.28);
+    }
+  }
+</style>

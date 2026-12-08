@@ -1,5 +1,5 @@
 ---
-import Home from "../components/Home.astro";
+import LabPage from "../components/lab/LabPage.astro";
 
 // Solo esta ruta se resuelve en el servidor: redirige según el idioma del navegador.
 // "/?lang=es" fuerza castellano (lo usa el selector de idioma del pie).
@@ -27,7 +27,7 @@ if (!forced) {
 Astro.response.headers.set("Vary", "Accept-Language");
 ---
 
-<Home lang="es" />
+<LabPage lang="es" />
 
 {
   forced && (

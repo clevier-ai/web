@@ -1,0 +1,1816 @@
+---
+/* Home de clevier.ai en cualquiera de los tres idiomas (/, /ca, /en).
+   Los textos viven en src/i18n/lab.ts; aquí solo estructura, estilo y comportamiento. */
+import LabLayout from "../../layouts/LabLayout.astro";
+import LabNav from "./LabNav.astro";
+import LabHero from "./LabHero.astro";
+import LabConsent from "./LabConsent.astro";
+import LabFooter from "./LabFooter.astro";
+import { labCopy, labPaths, langLinks } from "../../i18n/lab";
+import { untangle, smooth } from "./untangle";
+import { copy as siteCopy, langs, type Lang } from "../../i18n/ui";
+import "../../styles/lab.css";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = labCopy[lang];
+// Las respuestas pendientes (ph) no se publican.
+const faqItems = t.faq.items.filter((f) => !f.ph);
+
+// Registro de ejemplo (ilustrativo, se rotula como tal). El 5.º es el que va a una persona.
+const feed = t.live.feed.map((line, i) => ({ line, st: i === 4 ? "human" : "ok" }));
+const feedTimes = ["09:14", "09:16", "09:19", "09:22", "09:25"];
+const feedInitial = feed
+  .slice(0, 5)
+  .map((f, i) => ({ ...f, t: feedTimes[i] }))
+  .reverse();
+const stLabel = { ok: t.live.ok, human: t.live.human } as const;
+
+// Escritorio: punto → gran lío → bucle → lío menor → bucle → recta → flecha.
+const lineDesk = {
+  w: 1160,
+  h: 156,
+  y: 92,
+  d: smooth(
+    untangle(92, [
+      ["line", 10, 160, 4],
+      ["knot", 160, 330, 12, 44, 1.3],
+      ["line", 330, 430, 5],
+      ["knot", 430, 462, 1, 13, 0],
+      ["line", 462, 560, 3],
+      ["knot", 560, 650, 5, 26, 1.1],
+      ["line", 650, 820, 4],
+      ["knot", 820, 850, 1, 12, 0],
+      ["line", 850, 1136, 2],
+    ]),
+  ),
+};
+// Móvil: la misma historia, más corta.
+const lineMob = {
+  w: 560,
+  h: 156,
+  y: 92,
+  d: smooth(
+    untangle(92, [
+      ["line", 8, 60, 3],
+      ["knot", 60, 200, 11, 40, 1.3],
+      ["line", 200, 252, 3],
+      ["knot", 252, 278, 1, 12, 0],
+      ["line", 278, 320, 2],
+      ["knot", 320, 392, 4, 24, 1.1],
+      ["line", 392, 445, 3],
+      ["knot", 445, 470, 1, 11, 0],
+      ["line", 470, 536, 1],
+    ]),
+  ),
+};
+
+// Oferta: en el orden en que suele contratarse. Cada pieza lleva su mini-diagrama (ilustrativo).
+const offerIds = ["rx", "impl", "form", "seg"] as const;
+const offers = t.offer.items.map((o, i) => ({ ...o, id: offerIds[i] }));
+const dia = t.offer.dia;
+
+// Rayos X: rejilla 9×5; los anillos marcan la lista corta.
+const rxDots = Array.from({ length: 45 }, (_, k) => ({ x: 24 + (k % 9) * 24, y: 22 + Math.floor(k / 9) * 24 }));
+const rxPicks = [
+  { x: 72, y: 46, n: 1 },
+  { x: 168, y: 22, n: 2 },
+  { x: 144, y: 94, n: 3 },
+];
+// Implantación: tres orígenes que convergen en la automatización.
+const implIn = [
+  { label: dia.chips[0], y: 25, d: "M66 25 C100 25 100 70 132 70" },
+  { label: dia.chips[1], y: 70, d: "M66 70 L132 70" },
+  { label: dia.chips[2], y: 115, d: "M66 115 C100 115 100 70 132 70" },
+];
+// Seguimiento: franja de estado (una incidencia que se corrige).
+const segStrip = Array.from({ length: 20 }, (_, k) => 12 + k * 11);
+
+
+const sections = ["#casos", "#metodo", "#oferta", "#preguntas"].map((href, i) => ({ href, label: t.nav.sections[i] }));
+
+// Frases de cartel: se "escriben" con el scroll, palabra a palabra.
+const words = (s: string) => s.split(" ");
+const mailHref = `mailto:hola@clevier.ai?subject=${encodeURIComponent(t.contact.subject)}`;
+const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks("home") };
+---
+
+<LabLayout
+  lang={lang}
+  title={t.meta.title}
+  description={t.meta.description}
+  alternates={langs.map((l) => ({ lang: l, href: labPaths[l] }))}
+  theme="dark"
+  themeColor="#0B1120"
+  ogImage={lang === "es" ? "/og.png" : `/og-${lang}.png`}
+  path={labPaths[lang]}
+  index
+  brandFonts
+>
+  <script is:inline>
+    document.documentElement.classList.add("js");
+  </script>
+
+  <div class="site" id="top">
+    <div class="fx fx--scan" aria-hidden="true"></div>
+    <div class="fx fx--grain" aria-hidden="true"></div>
+
+    <LabNav sections={sections} home={labPaths[lang]} labels={t.nav} />
+    <LabHero variants={["campo"]} copy={t.hero} />
+
+    <main class="story" data-story>
+      <section class="sec sec--casos" id="casos" aria-labelledby="casos-title">
+        <div class="wrap">
+          <div class="sec__head">
+            <h2 id="casos-title">{t.cases.title}</h2>
+            <p>{t.cases.lede}</p>
+          </div>
+
+          <div class="yarn">
+            {
+              [
+                ["mob", lineMob],
+                ["desk", lineDesk],
+              ].map(([k, L]) => {
+                const l = L as typeof lineDesk;
+                return (
+                  <svg class={`yarn__art yarn__art--${k}`} viewBox={`0 0 ${l.w} ${l.h}`} fill="none" aria-hidden="true">
+                    <circle class="yarn__dot" cx={k === "mob" ? 8 : 10} cy={l.y} r="3.5" />
+                    <path class="yarn__path" d={l.d} />
+                    <path class="yarn__pulse" d={l.d} pathLength="1" />
+                    <path class="yarn__head" d={`M${l.w - 38} ${l.y - 7} L${l.w - 24} ${l.y} L${l.w - 38} ${l.y + 7}`} />
+                  </svg>
+                );
+              })
+            }
+            <p class="yarn__labels" aria-hidden="true">
+              <span>{t.cases.today}</span>
+              <span>{t.cases.weeks}</span>
+            </p>
+          </div>
+
+          <ol class="cases">
+            {
+              t.cases.items.map((c) => (
+                <li>
+                  <p class="cases__tag">{c.tag}</p>
+                  <h3>{c.title}</h3>
+                  <p class="cases__line">{c.line}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
+
+      <section class="sec sec--live" aria-labelledby="live-title">
+        <div class="wrap split split--live">
+          <div class="split__head">
+            <h2 id="live-title">{t.live.title}</h2>
+            <p>{t.live.lede}</p>
+          </div>
+
+          <figure
+            class="console"
+            data-feed
+            data-items={JSON.stringify(feed)}
+            data-labels={JSON.stringify(stLabel)}
+            data-start="5"
+          >
+            <figcaption class="console__bar">
+              <span class="console__live" aria-hidden="true"></span>
+              <span>{t.live.bar}</span>
+              <span class="console__tag">{t.live.tag}</span>
+            </figcaption>
+            <div class="console__view">
+              <ul class="console__list">
+                {
+                  feedInitial.map((f) => (
+                    <li>
+                      <time>{f.t}</time>
+                      <span class="console__line">{f.line}</span>
+                      <span class="console__st" data-st={f.st}>{stLabel[f.st as "ok" | "human"]}</span>
+                    </li>
+                  ))
+                }
+              </ul>
+            </div>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sec sec--nos" aria-labelledby="nos-title">
+        <div class="wrap nos-grid">
+          <h2 class="poster" id="nos-title" data-scrub style="--step: 2.2%">
+            {words(t.nos.poster).map((w, i) => <span style={`--i:${i}`}>{w} </span>)}
+          </h2>
+          <p class="nos">{t.nos.line}</p>
+        </div>
+      </section>
+
+      <!-- La hoja: la parte práctica de la historia, en el marfil de la marca. -->
+      <div class="paper">
+      <section class="sec sec--metodo" id="metodo" aria-labelledby="metodo-title">
+        <div class="wrap">
+          <div class="sec__head">
+            <h2 id="metodo-title">{t.method.title}</h2>
+            <p>{t.method.lede}</p>
+          </div>
+          <ol class="steps" data-reveal>
+            {
+              t.method.steps.map((s, i) => (
+                <li style={`--i:${i}`}>
+                  <span class="steps__n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                  <h3>{s.t}</h3>
+                  <p>{s.d}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </section>
+
+      <section class="sec sec--oferta" id="oferta" aria-labelledby="oferta-title">
+        <div class="wrap">
+          <div class="sec__head">
+            <h2 id="oferta-title">{t.offer.title}</h2>
+            <p>{t.offer.lede}</p>
+          </div>
+          <ul class="plate">
+            {
+              offers.map((o) => (
+                <li class={`plate__item plate__item--${o.id}`}>
+                  <figure class="plate__fig" aria-hidden="true">
+                    <svg viewBox="0 0 240 140" fill="none" preserveAspectRatio="xMinYMid meet">
+                      {o.id === "rx" && (
+                        <>
+                          {rxDots.map((d) => <circle class="g-dot" cx={d.x} cy={d.y} r="2" />)}
+                          <g class="rx-scan">
+                            <rect class="rx-band" x="-28" y="6" width="28" height="128" />
+                            <line class="g-line" x1="0" y1="6" x2="0" y2="134" />
+                          </g>
+                          {rxPicks.map((p, i) => (
+                            <g class="rx-pick" style={`--x:${p.x / 240}`}>
+                              <circle class="g-ok" cx={p.x} cy={p.y} r="8" />
+                              <circle class="g-ok-fill" cx={p.x} cy={p.y} r="2.6" />
+                              <text class="g-mono" x={p.x + 12} y={p.y + 3.5}>{p.n}</text>
+                            </g>
+                          ))}
+                        </>
+                      )}
+                      {o.id === "impl" && (
+                        <>
+                          {implIn.map((c, i) => (
+                            <>
+                              <rect class="g-chip" x="6" y={c.y - 11} width="60" height="22" rx="6" />
+                              <text class="g-mono" x="36" y={c.y + 3.5} text-anchor="middle">{c.label}</text>
+                              <path class="g-line" d={c.d} />
+                              <path class="g-packet" d={c.d} pathLength="100" style={`--d:${i}`} />
+                            </>
+                          ))}
+                          <circle class="g-hub" cx="148" cy="70" r="16" />
+                          <circle class="g-ok-fill impl-core" cx="148" cy="70" r="4" />
+                          <path class="g-line" d="M164 70 L202 70" />
+                          <path class="g-packet g-packet--out" d="M164 70 L202 70" pathLength="100" />
+                          <circle class="g-ok" cx="216" cy="70" r="12" />
+                          <path class="g-check" d="M210.5 70.5 L214.5 74.5 L222 66.5" />
+                        </>
+                      )}
+                      {o.id === "form" && (
+                        <>
+                          <rect class="g-chip" x="10" y="12" width="220" height="116" rx="10" />
+                          <text class="g-mono g-mute" x="26" y="42">{dia.if}</text>
+                          <text class="g-text" x="100" y="42">{dia.ifText}</text>
+                          <line class="g-rule" x1="26" y1="56" x2="214" y2="56" />
+                          <text class="g-mono g-mute" x="26" y="78">{dia.then}</text>
+                          <text class="g-text" x="100" y="78">{dia.thenText}</text>
+                          <line class="g-rule" x1="26" y1="92" x2="214" y2="92" />
+                          <text class="g-mono g-mute" x="26" y="114">{dia.active}</text>
+                          <g class="form-toggle">
+                            <rect class="form-track" x="180" y="102" width="34" height="18" rx="9" />
+                            <circle class="form-knob" cx="189" cy="111" r="6" />
+                          </g>
+                          <path class="form-cursor" d="M0 0 L0 15 L4 11 L7.5 18 L10 17 L6.6 10.2 L12 10.2 Z" />
+                        </>
+                      )}
+                      {o.id === "seg" && (
+                        <>
+                          <line class="g-rule" x1="12" y1="96" x2="228" y2="96" />
+                          <path class="g-line seg-line" pathLength="100" d="M12 88 L70 88 L70 64 L140 64 L140 40 L228 40" />
+                          {[
+                            [70, 64],
+                            [140, 40],
+                          ].map(([x, y]) => (
+                            <>
+                              <circle class="g-ok-fill" cx={x} cy={y} r="3.5" />
+                              <text class="g-mono g-mute" x={x + 8} y={y - 8}>{dia.plus}</text>
+                            </>
+                          ))}
+                          {segStrip.map((x, i) => (
+                            <rect class={i === 11 ? "seg-cell seg-cell--fix" : "seg-cell"} x={x} y="112" width="8" height="16" rx="2" />
+                          ))}
+                        </>
+                      )}
+                    </svg>
+                  </figure>
+                  <p class="plate__meta">{o.meta}</p>
+                  <h3>{o.name}</h3>
+                  <p class="plate__line">{o.line}</p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </section>
+
+      <section class="sec sec--faq" id="preguntas" aria-labelledby="faq-title">
+        <div class="wrap split split--faq">
+          <div class="split__head">
+            <h2 id="faq-title">{t.faq.title}</h2>
+            <p>{t.faq.lede}</p>
+          </div>
+          <div class="faq">
+            {
+              faqItems.map((f, i) => (
+                <details name="faq" open={i === 0}>
+                  <summary>
+                    {f.q}
+                    <span class="faq__icon" aria-hidden="true" />
+                  </summary>
+                  <p>{f.a}</p>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <section class="contact" id="contacto" aria-labelledby="contact-title">
+        <div class="wrap split split--contact">
+          <div class="split__head">
+            <h2 class="poster" id="contact-title" data-scrub style="--step: 5%">
+              {words(t.contact.poster).map((w, i) => <span style={`--i:${i}`}>{w} </span>)}
+            </h2>
+            <p>{t.contact.lede}</p>
+            <p class="contact__alt">
+              {t.contact.alt}
+              <a class="link" href={mailHref}>hola@clevier.ai</a>
+            </p>
+          </div>
+
+          <form
+            class="form"
+            method="post"
+            action="/api/contact"
+            data-form
+            data-sending={t.contact.form.sending}
+            data-error={t.contact.form.error}
+          >
+            <div class="form__row">
+              <label class="field">
+                <span>{t.contact.form.name}</span>
+                <input name="name" type="text" autocomplete="name" required maxlength="120" />
+              </label>
+              <label class="field">
+                <span>{t.contact.form.email}</span>
+                <input name="email" type="email" autocomplete="email" required maxlength="200" />
+              </label>
+            </div>
+            <label class="field">
+              <span>{t.contact.form.company} <em>{t.contact.form.optional}</em></span>
+              <input name="company" type="text" autocomplete="organization" maxlength="160" />
+            </label>
+            <label class="field">
+              <span>{t.contact.form.message}</span>
+              <textarea
+                name="message"
+                rows="5"
+                required
+                maxlength="5000"
+                placeholder={t.contact.form.placeholder}></textarea>
+            </label>
+            <input class="form__trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <input type="hidden" name="lang" value={lang} />
+            <div class="form__foot">
+              <button class="btn" type="submit"><span data-label>{t.contact.form.send}</span></button>
+              <p class="form__status" role="status" aria-live="polite"></p>
+            </div>
+            <p class="form__legal">
+              {t.contact.form.legal}{" "}
+              <a class="link" href={t.legalHrefs[1]}>{t.contact.form.privacy}</a>.
+            </p>
+            <div class="form__done" tabindex="-1" data-done>
+              <span class="form__done-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+                  <path d="M4 9.5l3.2 3.2L14 5.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <h3>{t.contact.done.title}</h3>
+              <p>{t.contact.done.text}</p>
+              <button class="link" type="button" data-again>{t.contact.done.again}</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <LabFooter {...footer} />
+
+    <LabConsent
+      {...siteCopy[lang].consent}
+      title={t.consent.title}
+      more={t.consent.more}
+      moreHref={t.legalHrefs[2]}
+    />
+  </div>
+
+  <template id="feed-row">
+    <li class="is-new">
+      <time></time>
+      <span class="console__line"></span>
+      <span class="console__st"></span>
+    </li>
+  </template>
+</LabLayout>
+
+<style>
+  /* Dirección — Clevier /lab (v5: una sola historia)
+     Abre y cierra con el mismo "Campo" (luz azul que revela una rejilla de puntos y un horizonte):
+     el hero lo presenta y el contacto lo repite. Las frases de cartel se escriben con el gesto.
+     Todo lo que se mueve con el scroll va ligado a la posición (no a temporizadores)
+     y solo usa opacity/transform. Sin JS o con movimiento reducido, todo queda visible. */
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  .story {
+    position: relative;
+  }
+
+  /* ── Tipografía de sección: apartado vs cartel ── */
+  .sec h2,
+  .contact h2 {
+    max-width: 17ch;
+    font: 600 var(--fs-h2) / 1.08 var(--display);
+    font-variation-settings: var(--vars-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .sec h2.poster,
+  .contact h2.poster {
+    max-width: 18ch;
+    font-size: var(--fs-poster);
+    line-height: 1;
+    font-variation-settings: var(--vars-poster);
+    letter-spacing: -0.035em;
+  }
+
+  .split__head > p:not([class]),
+  .sec__head > p {
+    max-width: 40ch;
+    margin-top: 1rem;
+    color: var(--mute);
+    font-size: var(--fs-lead);
+    text-wrap: pretty;
+  }
+
+  h3 {
+    font: 600 var(--fs-h3) / 1.2 var(--display);
+    font-variation-settings: var(--vars-heading);
+    letter-spacing: -0.015em;
+  }
+
+  .wrap {
+    position: relative;
+  }
+
+  /* Ritmo: cada capítulo con su propio aire. Sin cortes duros entre ellos. */
+  .sec--casos {
+    padding-block: clamp(4.5rem, 3rem + 5vw, 7.5rem) clamp(3rem, 2rem + 3vw, 4.5rem);
+  }
+
+  .sec--live {
+    padding-block: clamp(3.5rem, 2.5rem + 3vw, 5rem);
+    background: linear-gradient(180deg, var(--void), var(--surface) 22%, var(--surface) 78%, var(--void));
+  }
+
+  .sec--nos {
+    padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) clamp(3.5rem, 2.5rem + 3.5vw, 5.5rem);
+  }
+
+  .sec--metodo {
+    padding-block: clamp(3rem, 2rem + 3vw, 4.5rem) clamp(3.5rem, 2.5rem + 3vw, 5rem);
+  }
+
+  .sec--oferta {
+    padding-block: clamp(3rem, 2rem + 3vw, 4.5rem) clamp(3.5rem, 2.5rem + 3vw, 5rem);
+  }
+
+  .sec__head {
+    margin-bottom: clamp(2rem, 1.5rem + 2vw, 3.25rem);
+  }
+
+  .split {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 2vw, 3.5rem);
+  }
+
+  /* Casos: una línea que se desenreda (estática; se recorre al pasar el cursor) y los casos debajo */
+  .yarn {
+    margin-block: clamp(0.5rem, 2vw, 1.5rem) clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .yarn__art {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .yarn__art--desk {
+    display: none;
+  }
+
+  .yarn__path,
+  .yarn__head,
+  .yarn__pulse {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .yarn__path,
+  .yarn__head {
+    stroke: rgba(238, 242, 255, 0.88);
+    stroke-width: 1.5;
+  }
+
+  .yarn__dot {
+    fill: var(--ink);
+  }
+
+  .yarn__pulse {
+    stroke: var(--teal);
+    stroke-width: 2.25;
+    stroke-dasharray: 0 1;
+    opacity: 0;
+  }
+
+  /* Rótulos en HTML: no escalan con el dibujo. 'Hoy' bajo el lío; 'En semanas' bajo la flecha. */
+  .yarn__labels {
+    --hoy: calc(130 / 560 * 100%);
+    position: relative;
+    height: 1rem;
+    margin-top: 0.4rem;
+    color: var(--mute);
+    font: 500 0.6875rem/1 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .yarn__labels span {
+    position: absolute;
+    top: 0;
+  }
+
+  .yarn__labels span:first-child {
+    left: var(--hoy);
+    transform: translateX(-50%);
+  }
+
+  .yarn__labels span:last-child {
+    right: calc(24 / 560 * 100%);
+  }
+
+  .cases {
+    display: grid;
+  }
+
+  .cases li {
+    padding-block: 1.4rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .cases li:first-child {
+    border-top-color: var(--rule);
+  }
+
+  .cases__tag {
+    color: var(--mute);
+    font: 500 0.75rem/1 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cases h3 {
+    margin-top: 0.6rem;
+  }
+
+  .cases__line {
+    max-width: 34ch;
+    margin-top: 0.35rem;
+    color: var(--mute);
+    text-wrap: pretty;
+  }
+
+  /* Registro en vivo: tabla sobre la página, sin tarjeta */
+  .console {
+    margin: 0;
+    align-self: start;
+    border-top: 1px solid var(--rule);
+  }
+
+  .console__bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.9rem 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+
+  .console__live {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+
+  .console__live::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: ping 2.4s var(--ease) infinite;
+  }
+
+  .console__tag {
+    margin-left: auto;
+    color: var(--mute);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+  }
+
+  .console__list li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    gap: 0.9rem;
+    align-items: baseline;
+  }
+
+  .console__view {
+    height: 17rem;
+    overflow: hidden;
+    mask-image: linear-gradient(180deg, #000 65%, transparent);
+  }
+
+  .console__list {
+    transition: transform 700ms var(--ease);
+  }
+
+  .console__list li {
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-sm);
+    transition: opacity 600ms var(--ease-ui) 120ms;
+  }
+
+  .console__list li.is-new {
+    opacity: 0;
+  }
+
+  .console__list time {
+    color: var(--mute);
+    font: 400 0.8125rem/1 var(--mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .console__line {
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .console__st {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--mute);
+    font-size: var(--fs-xs);
+    white-space: nowrap;
+  }
+
+  .console__st::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+  }
+
+  .console__st[data-st="human"] {
+    color: var(--ink);
+  }
+
+  .console__st[data-st="human"]::before {
+    background: transparent;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+
+  /* Lo que no: una frase manda, el detalle va debajo y desplazado */
+  .sec--nos .poster {
+    max-width: 20ch;
+  }
+
+  .nos {
+    max-width: 34ch;
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-2);
+    font-size: var(--fs-lead);
+    text-wrap: pretty;
+  }
+
+  /* Método: índice vertical con numeral de cartel */
+  .steps {
+    display: grid;
+  }
+
+  .steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 4.25rem minmax(0, 1fr);
+    column-gap: 1rem;
+    align-items: baseline;
+    padding-block: 1.5rem 1.6rem;
+  }
+
+  .steps li::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--line-2);
+    transform-origin: left;
+  }
+
+  .steps li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .steps__n {
+    grid-row: span 2;
+    color: var(--ink);
+    font: 600 clamp(2.5rem, 1.8rem + 2.6vw, 4.5rem) / 0.9 var(--display);
+    font-variation-settings: var(--vars-poster);
+    letter-spacing: -0.04em;
+  }
+
+  .steps p {
+    max-width: 44ch;
+    margin-top: 0.35rem;
+    color: var(--mute);
+    text-wrap: pretty;
+  }
+
+  /* ── La hoja (marfil de la marca): la parte práctica, a plena luz ── */
+  .paper {
+    --ink: #1a1c1e;
+    --ink-2: rgba(26, 28, 30, 0.82);
+    --mute: #555c65;
+    --line: rgba(26, 28, 30, 0.1);
+    --line-2: rgba(26, 28, 30, 0.16);
+    --rule: rgba(26, 28, 30, 0.5);
+    --card: #eef0f4;
+    --paper: #e1e4ea;
+    --paper-edge: #cdd3dd;
+
+    position: relative;
+    margin-inline: clamp(0px, 1.2vw, 16px);
+    padding-block: 0.5rem;
+    border-radius: clamp(20px, 2.5vw, 32px);
+    background-color: var(--paper);
+    background-image: linear-gradient(
+      180deg,
+      var(--paper-edge) 0,
+      var(--paper) min(26rem, 30%),
+      var(--paper) max(calc(100% - 26rem), 70%),
+      var(--paper-edge) 100%
+    );
+    color: var(--ink);
+    box-shadow: 0 -30px 90px -40px rgba(77, 124, 255, 0.28);
+  }
+
+  .paper ::selection {
+    background: rgba(77, 124, 255, 0.2);
+  }
+
+  /* Oferta: una lámina técnica. Cuatro piezas, cada una con su diagrama; sin tarjetas. */
+  .plate {
+    --ok: #128763;
+    --bad: #c8433f;
+    display: grid;
+    border-top: 1px solid var(--line-2);
+  }
+
+  .plate__item {
+    display: grid;
+    align-content: start;
+    padding-block: 1.75rem 2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .plate__fig {
+    height: clamp(118px, 70px + 8vw, 148px);
+    margin: 0 0 1.5rem;
+  }
+
+  .plate__fig svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .plate__meta {
+    color: var(--mute);
+    font: 500 0.75rem/1 var(--mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .plate h3 {
+    margin-top: 0.6rem;
+  }
+
+  .plate__line {
+    max-width: 30ch;
+    margin-top: 0.35rem;
+    color: var(--mute);
+    text-wrap: pretty;
+  }
+
+  /* Trazo común de los diagramas */
+  .plate svg :is(.g-line, .g-rule, .g-chip, .g-hub, .g-ok, .g-check, .g-packet) {
+    vector-effect: non-scaling-stroke;
+  }
+
+  .plate .g-dot {
+    fill: color-mix(in srgb, var(--ink) 28%, transparent);
+  }
+
+  .plate .g-line {
+    stroke: color-mix(in srgb, var(--ink) 55%, transparent);
+    stroke-width: 1.25;
+  }
+
+  .plate .g-rule {
+    stroke: var(--line-2);
+  }
+
+  .plate .g-chip {
+    fill: var(--card);
+    stroke: var(--line-2);
+  }
+
+  .plate .g-hub {
+    fill: var(--ink);
+  }
+
+  .plate .g-ok {
+    stroke: var(--ok);
+    stroke-width: 1.5;
+  }
+
+  .plate .g-ok-fill {
+    fill: var(--ok);
+  }
+
+  .plate .g-check {
+    stroke: var(--ok);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .plate .g-mono {
+    fill: var(--ink-2);
+    font: 500 9.5px var(--mono);
+    letter-spacing: 0.04em;
+  }
+
+  .plate .g-text {
+    fill: var(--ink);
+    font: 500 12px var(--font);
+  }
+
+  .plate .g-mute {
+    fill: var(--mute);
+  }
+
+  .plate .g-packet {
+    stroke: var(--ok);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 0 100;
+  }
+
+  .plate .impl-core {
+    fill: #fff;
+  }
+
+  .plate .rx-band {
+    fill: color-mix(in srgb, var(--ok) 10%, transparent);
+  }
+
+  .plate .rx-scan {
+    opacity: 0;
+  }
+
+  .plate .form-track {
+    fill: color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+
+  .plate .form-knob {
+    fill: #fff;
+  }
+
+  .plate .form-cursor {
+    fill: var(--ink);
+    stroke: #fff;
+    stroke-width: 1;
+    opacity: 0;
+  }
+
+  .plate .seg-cell {
+    fill: color-mix(in srgb, var(--ok) 55%, transparent);
+  }
+
+  .plate .seg-cell--fix {
+    fill: color-mix(in srgb, var(--ok) 55%, transparent);
+  }
+
+  .plate .seg-line {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+
+  /* Estado final sin animación: diagramas completos y quietos */
+  .plate .form-track {
+    fill: var(--ok);
+  }
+
+  .plate .form-knob {
+    transform: translateX(16px);
+  }
+
+  /* Preguntas: acordeón (patrón Accordion de shadcn / animate-ui) */
+  .sec--faq {
+    padding-block: clamp(3rem, 2rem + 3vw, 4.5rem) clamp(4rem, 3rem + 4vw, 6rem);
+  }
+
+  .faq {
+    border-top: 1px solid var(--rule);
+    interpolate-size: allow-keywords;
+  }
+
+  .faq details {
+    border-bottom: 1px solid var(--line-2);
+  }
+
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 64px;
+    padding-block: 1.1rem;
+    color: var(--ink);
+    font: 600 var(--fs-h3) / 1.25 var(--display);
+    font-variation-settings: var(--vars-heading);
+    letter-spacing: -0.015em;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq summary:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+
+  .faq__icon {
+    position: relative;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--line-2);
+    border-radius: 50%;
+    transition:
+      transform 300ms var(--ease),
+      background-color 200ms var(--ease-ui),
+      border-color 200ms var(--ease-ui);
+  }
+
+  .faq__icon::before,
+  .faq__icon::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 1.5px;
+    margin: -0.75px 0 0 -5px;
+    border-radius: 1px;
+    background: var(--ink);
+  }
+
+  .faq__icon::after {
+    transform: rotate(90deg);
+    transition: transform 300ms var(--ease);
+  }
+
+  .faq summary:hover .faq__icon {
+    border-color: var(--rule);
+  }
+
+  .faq details[open] .faq__icon {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .faq details[open] .faq__icon::before,
+  .faq details[open] .faq__icon::after {
+    background: var(--paper);
+  }
+
+  .faq details[open] .faq__icon::after {
+    transform: rotate(0deg);
+  }
+
+  .faq details::details-content {
+    block-size: 0;
+    overflow: hidden;
+    transition:
+      block-size 320ms var(--ease),
+      content-visibility 320ms allow-discrete;
+  }
+
+  .faq details[open]::details-content {
+    block-size: auto;
+  }
+
+  .faq details p {
+    max-width: 54ch;
+    padding-bottom: 1.4rem;
+    color: var(--mute);
+    text-wrap: pretty;
+  }
+
+  /* Texto pendiente de validar (convención: rojo sobre amarillo) */
+  /* ── Contacto ── */
+  /* Cierre: vuelve el Campo del hero — luz desde abajo, puntos que revela, horizonte. */
+  .contact {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: clamp(4.5rem, 3rem + 5vw, 7rem) clamp(4.5rem, 3rem + 5vw, 6.5rem);
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 100%, rgba(77, 124, 255, 0.24), rgba(26, 63, 191, 0.08) 55%, transparent 80%),
+      var(--void);
+  }
+
+  .contact::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image: radial-gradient(circle, rgba(170, 195, 255, 0.28) 1px, transparent 1.5px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 60% 75% at 50% 100%, #000 5%, rgba(0, 0, 0, 0.4) 45%, transparent 75%);
+  }
+
+  .contact::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(158, 197, 255, 0.55) 50%, transparent);
+    box-shadow: 0 0 24px 2px rgba(77, 124, 255, 0.35);
+  }
+
+  .contact .split__head > p:not([class]) {
+    margin-top: 1.25rem;
+  }
+
+  .contact__alt {
+    margin-top: 2rem;
+    color: var(--mute);
+    font-size: var(--fs-sm);
+  }
+
+  .contact__alt a {
+    margin-left: 0.25rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .form {
+    display: grid;
+    gap: 1.1rem;
+    align-content: start;
+  }
+
+  .form__row {
+    display: grid;
+    gap: 1.1rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .field > span {
+    color: var(--ink-2);
+    font-size: var(--fs-sm);
+    font-weight: 500;
+  }
+
+  .field em {
+    margin-left: 0.25rem;
+    color: var(--mute);
+    font-style: normal;
+    font-weight: 400;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    min-height: 50px;
+    padding: 0.75rem 0.95rem;
+    border: 1px solid rgba(238, 242, 255, 0.14);
+    border-radius: 10px;
+    background: rgba(238, 242, 255, 0.035);
+    color: var(--ink);
+    font: 400 1rem/1.45 var(--font);
+    resize: vertical;
+    transition:
+      border-color 160ms var(--ease-ui),
+      box-shadow 160ms var(--ease-ui),
+      background-color 160ms var(--ease-ui);
+  }
+
+  .field textarea {
+    min-height: 9rem;
+  }
+
+  .field ::placeholder {
+    color: rgba(152, 161, 182, 0.7);
+  }
+
+  .field input:hover,
+  .field textarea:hover {
+    border-color: rgba(238, 242, 255, 0.26);
+  }
+
+  .field input:focus-visible,
+  .field textarea:focus-visible {
+    outline: none;
+    border-color: var(--blue);
+    background: rgba(238, 242, 255, 0.06);
+    box-shadow: 0 0 0 3px rgba(77, 124, 255, 0.22);
+  }
+
+  .field input:user-invalid,
+  .field textarea:user-invalid {
+    border-color: var(--error);
+  }
+
+  .form__trap {
+    position: absolute;
+    left: -9999px;
+  }
+
+  .form__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 0.35rem;
+  }
+
+  .form__status {
+    color: var(--mute);
+    font-size: var(--fs-sm);
+  }
+
+  .form__status:not(:empty) {
+    animation: lab-fade 300ms var(--ease-ui) both;
+  }
+
+  .form__status[data-state="ok"] {
+    color: var(--teal);
+  }
+
+  .form__status[data-state="error"] {
+    color: var(--error);
+  }
+
+  .form__legal {
+    color: var(--mute);
+    font-size: var(--fs-xs);
+  }
+
+  /* Enviado: el formulario deja paso a una confirmación clara */
+  .form__done {
+    display: none;
+    align-content: start;
+    gap: 0.6rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.25rem);
+    border: 1px solid rgba(61, 222, 168, 0.35);
+    border-radius: 14px;
+    background: rgba(61, 222, 168, 0.05);
+  }
+
+  .form__done:focus {
+    outline: none;
+  }
+
+  .form__done-icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--teal);
+    color: var(--void);
+  }
+
+  .form__done h3 {
+    margin-top: 0.4rem;
+  }
+
+  .form__done p {
+    color: var(--mute);
+  }
+
+  .form__done button {
+    justify-self: start;
+    margin-top: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: 500 var(--fs-sm) / 1.4 var(--font);
+    cursor: pointer;
+  }
+
+  .form.is-sent > :not(.form__done) {
+    display: none;
+  }
+
+  .form.is-sent .form__done {
+    display: grid;
+    animation: lab-rise 420ms var(--ease) both;
+  }
+
+  .form__legal a {
+    color: var(--ink-2);
+  }
+
+  /* ── Movimiento ligado al scroll ── */
+
+  /* Método: las reglas se trazan al llegar. */
+  :global(html.js) .steps li::before {
+    transform: scaleX(0);
+    transition: transform 900ms var(--ease);
+    transition-delay: calc(var(--i) * 140ms);
+  }
+
+  :global(html.js) .steps.is-in li::before {
+    transform: none;
+  }
+
+  /* Carteles: cada palabra se enciende según avanza el scroll (scrub, no temporizador). */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      [data-scrub] {
+        view-timeline-name: --scrub;
+      }
+
+      .steps__n,
+      .steps h3 {
+        animation: step-on linear both;
+        animation-timeline: view();
+        animation-range: cover 30% cover 48%;
+      }
+
+      .paper {
+        transform-origin: 50% 0;
+        animation: paper-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 55%;
+      }
+
+      @keyframes step-on {
+        from {
+          color: color-mix(in srgb, var(--ink) 26%, transparent);
+        }
+      }
+
+      @keyframes paper-in {
+        from {
+          transform: scale(0.955);
+          border-radius: clamp(28px, 4vw, 56px);
+        }
+      }
+
+      [data-scrub] > span {
+        animation: ink linear both;
+        animation-timeline: --scrub;
+        animation-range: cover calc(18% + var(--i) * var(--step)) cover calc(25% + var(--i) * var(--step));
+      }
+
+      /* Los capítulos se asientan con el gesto: un desplazamiento corto, sin fundido. */
+      .sec__head,
+      .plate,
+      .faq,
+      .nos,
+      .console {
+        animation: settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+    }
+  }
+
+  @keyframes ink {
+    from {
+      opacity: 0.16;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes settle {
+    from {
+      transform: translateY(28px);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes ping {
+    0% {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    80%,
+    100% {
+      opacity: 0;
+      transform: scale(3);
+    }
+  }
+
+  /* ── Breakpoints ── */
+  @media (min-width: 640px) {
+    .form__row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .console__list li {
+      grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+      column-gap: 1.25rem;
+    }
+
+    .steps li {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 880px) {
+    .split {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(3rem, 6vw, 6.5rem);
+      align-items: start;
+    }
+
+    .split__head {
+      position: sticky;
+      top: 6.5rem;
+    }
+
+    .split--contact .split__head {
+      position: static;
+    }
+
+    .split--faq .split__head {
+      top: 7rem;
+    }
+
+    .sec__head {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(3rem, 6vw, 6.5rem);
+      align-items: end;
+    }
+
+    .sec__head > p {
+      margin-top: 0;
+      padding-bottom: 0.3rem;
+    }
+
+    .nos-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      column-gap: clamp(3rem, 6vw, 6.5rem);
+      align-items: end;
+    }
+
+    .nos {
+      margin: 0 0 0.6rem;
+    }
+
+
+    .steps li {
+      grid-template-columns: 7.5rem minmax(0, 4fr) minmax(0, 6fr);
+      column-gap: clamp(1.5rem, 3vw, 3rem);
+      padding-block: 1.75rem;
+    }
+
+    .steps__n {
+      grid-row: auto;
+    }
+
+    .steps p {
+      margin-top: 0;
+    }
+
+
+  }
+
+
+  @media (min-width: 640px) {
+    .plate {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: clamp(1.5rem, 3vw, 2.5rem);
+    }
+  }
+
+  @media (min-width: 640px) {
+    .yarn__art--mob {
+      display: none;
+    }
+
+    .yarn__art--desk {
+      display: block;
+    }
+
+    .yarn__labels {
+      --hoy: calc(245 / 1160 * 100%);
+    }
+
+    .yarn__labels span:last-child {
+      right: calc(24 / 1160 * 100%);
+    }
+
+    .cases {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: clamp(1.5rem, 3vw, 3rem);
+      border-top: 1px solid var(--rule);
+    }
+
+    .cases li,
+    .cases li:first-child {
+      padding-block: 1.6rem 0;
+      border-top: 0;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .plate {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .plate__item {
+      padding: 2rem clamp(1rem, 1.6vw, 1.75rem) 2.25rem;
+      border-bottom: 0;
+      border-left: 1px solid var(--line);
+    }
+
+    .plate__item:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .plate__item:last-child {
+      padding-right: 0;
+    }
+  }
+
+  /* Los gráficos están quietos; solo se mueven bajo el cursor (y nunca con movimiento reducido). */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    /* La línea: un pulso la recorre del lío a la flecha */
+    .yarn:hover .yarn__pulse {
+      opacity: 1;
+      animation: pulse-run 2.6s var(--ease-ui) infinite;
+    }
+
+    /* Rayos X: el barrido recorre la rejilla y enciende la lista corta a su paso */
+    .plate__item:hover .rx-scan {
+      opacity: 1;
+      animation: rx-scan 4.5s linear infinite;
+    }
+
+    .plate__item:hover .rx-pick {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: rx-pick 4.5s var(--ease-ui) infinite both;
+      animation-delay: calc(var(--x) * 4.5s);
+    }
+
+    /* Implantación: paquetes que llegan desde cada origen y salen resueltos */
+    .plate__item:hover .g-packet {
+      stroke-dasharray: 9 100;
+      animation: packet 2.4s var(--ease-ui) infinite both;
+      animation-delay: calc(var(--d, 0) * 0.8s);
+    }
+
+    .plate__item:hover .g-packet--out {
+      animation-delay: 1.2s;
+    }
+
+    /* Formación: alguien del equipo activa la regla */
+    .plate__item:hover .form-cursor {
+      animation: form-cursor 6s var(--ease) infinite both;
+    }
+
+    .plate__item:hover .form-knob {
+      animation: form-knob 6s var(--ease) infinite both;
+    }
+
+    .plate__item:hover .form-track {
+      animation: form-track 6s var(--ease-ui) infinite both;
+    }
+
+    /* Seguimiento: la incidencia se corrige */
+    .plate__item:hover .seg-cell--fix {
+      animation: seg-fix 5s var(--ease-ui) infinite both;
+    }
+  }
+
+  @keyframes pulse-run {
+    from {
+      stroke-dasharray: 0.06 1.2;
+      stroke-dashoffset: 0.06;
+    }
+    to {
+      stroke-dasharray: 0.06 1.2;
+      stroke-dashoffset: -1;
+    }
+  }
+
+  @keyframes rx-scan {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(240px);
+    }
+  }
+
+  @keyframes rx-pick {
+    0% {
+      opacity: 0.2;
+      transform: scale(0.6);
+    }
+    6% {
+      opacity: 1;
+      transform: scale(1.18);
+    }
+    14%,
+    88% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    100% {
+      opacity: 0.2;
+      transform: scale(0.6);
+    }
+  }
+
+  @keyframes packet {
+    from {
+      stroke-dashoffset: 9;
+    }
+    70%,
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+
+  @keyframes form-cursor {
+    0% {
+      opacity: 0;
+      transform: translate(140px, 150px);
+    }
+    12% {
+      opacity: 1;
+    }
+    38% {
+      transform: translate(200px, 112px);
+    }
+    44% {
+      transform: translate(200px, 112px) scale(0.85);
+    }
+    50%,
+    74% {
+      opacity: 1;
+      transform: translate(200px, 112px);
+    }
+    86%,
+    100% {
+      opacity: 0;
+      transform: translate(214px, 136px);
+    }
+  }
+
+  @keyframes form-knob {
+    0%,
+    44% {
+      transform: translateX(0);
+    }
+    50%,
+    92% {
+      transform: translateX(16px);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes form-track {
+    0%,
+    44% {
+      fill: color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+    50%,
+    92% {
+      fill: var(--ok);
+    }
+    100% {
+      fill: color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+  }
+
+  @keyframes seg-fix {
+    0%,
+    45% {
+      fill: var(--bad);
+    }
+    55%,
+    100% {
+      fill: color-mix(in srgb, var(--ok) 55%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .console__live::after {
+      animation: none;
+    }
+
+    :global(html.js) .steps li::before {
+      transform: none;
+    }
+  }
+</style>
+
+<script>
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Reglas del método: se trazan al entrar en pantalla.
+  const revealables = document.querySelectorAll<HTMLElement>("[data-reveal]");
+  if (reduce || !("IntersectionObserver" in window)) {
+    revealables.forEach((el) => el.classList.add("is-in"));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { rootMargin: "0px 0px -15% 0px" },
+    );
+    revealables.forEach((el) => io.observe(el));
+  }
+
+  // Registro en vivo: entra una línea nueva arriba y empuja el resto.
+  const feed = document.querySelector<HTMLElement>("[data-feed]");
+  const tpl = document.querySelector<HTMLTemplateElement>("#feed-row");
+  if (feed && tpl && !reduce) {
+    type Item = { line: string; st: "ok" | "human" };
+    const items: Item[] = JSON.parse(feed.dataset.items ?? "[]");
+    const labels: Record<Item["st"], string> = JSON.parse(feed.dataset.labels ?? "{}");
+    const list = feed.querySelector<HTMLElement>(".console__list")!;
+    let idx = Number(feed.dataset.start ?? 0);
+    const [h0, m0] = (list.querySelector("time")?.textContent ?? "09:25").split(":").map(Number);
+    let minutes = h0 * 60 + m0;
+    const fmt = (n: number) => `${String(Math.floor(n / 60) % 24).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+
+    const tick = () => {
+      const it = items[idx % items.length];
+      idx += 1;
+      minutes += 2 + (idx % 3);
+      const li = tpl.content.firstElementChild!.cloneNode(true) as HTMLLIElement;
+      li.querySelector("time")!.textContent = fmt(minutes);
+      li.querySelector(".console__line")!.textContent = it.line;
+      const st = li.querySelector<HTMLElement>(".console__st")!;
+      st.dataset.st = it.st;
+      st.textContent = labels[it.st];
+
+      list.prepend(li);
+      list.style.transition = "none";
+      list.style.transform = `translateY(${-li.offsetHeight}px)`;
+      void list.offsetHeight;
+      list.style.transition = "";
+      list.style.transform = "";
+      requestAnimationFrame(() => li.classList.remove("is-new"));
+      while (list.children.length > 8) list.lastElementChild!.remove();
+    };
+
+    let timer: number | undefined;
+    let visible = false;
+    const start = () => {
+      if (timer === undefined) timer = window.setInterval(tick, 2600);
+    };
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+    };
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !document.hidden) start();
+      else stop();
+    }).observe(feed);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) stop();
+      else if (visible) start();
+    });
+  }
+
+  // Formulario.
+  const form = document.querySelector<HTMLFormElement>("[data-form]");
+  if (form) {
+    const status = form.querySelector<HTMLElement>(".form__status")!;
+    const button = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+    const label = button.querySelector<HTMLElement>("[data-label]")!;
+    const idle = label.textContent ?? "Enviar";
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      label.textContent = form.dataset.sending ?? "Enviando…";
+      status.dataset.state = "";
+      status.textContent = "";
+      try {
+        const res = await fetch(form.action, { method: "POST", body: new FormData(form) });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        form.classList.add("is-sent");
+        form.querySelector<HTMLElement>("[data-done]")?.focus();
+      } catch {
+        status.dataset.state = "error";
+        status.textContent = form.dataset.error ?? "";
+      } finally {
+        button.disabled = false;
+        label.textContent = idle;
+      }
+    });
+    form.querySelector("[data-again]")?.addEventListener("click", () => {
+      form.classList.remove("is-sent");
+      form.querySelector<HTMLInputElement>("input[name=name]")?.focus();
+    });
+  }
+</script>
