@@ -1,0 +1,163 @@
+---
+/* "Qué podemos crear para ti": cuatro carteles con vídeo. En móvil son un carrusel que se desliza.
+   Vídeos de Pexels: 8266174, 4035217, 32386532, 5223113. Pósters de Unsplash (@anniespratt, @brunxs, @simonkadula, @benjamin_chambon). */
+import type { LabCopy } from "../../i18n/lab";
+
+interface Props {
+  copy: LabCopy["create"];
+}
+
+const { copy } = Astro.props;
+const media = [
+  { icon: "i-plat", file: "plataformas" },
+  { icon: "i-asis", file: "asistentes" },
+  { icon: "i-auto", file: "automatizaciones" },
+  { icon: "i-inte", file: "integraciones" },
+] as const;
+---
+
+<section class="sec crear" aria-labelledby="crear-title">
+  <div class="wrap">
+    <h2 id="crear-title">{copy.title}</h2>
+    <ul class="carteles">
+      {
+        copy.items.map((it, i) => (
+          <li class="cartel con-foto">
+            <video
+              class="foto"
+              data-video
+              src={`/home/video/${media[i].file}.mp4`}
+              poster={`/home/img/${media[i].file}.webp`}
+              muted
+              loop
+              playsinline
+              preload="none"
+              aria-hidden="true"
+            />
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <use href={`#${media[i].icon}`} />
+            </svg>
+            <div>
+              <strong>{it.name}</strong>
+              <span>{it.line}</span>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .crear {
+    padding-block: clamp(3.5rem, 2.5rem + 4vw, 6rem) clamp(2rem, 1rem + 3vw, 3.5rem);
+  }
+
+  .crear h2 {
+    max-width: none;
+    margin: 0 0 clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+    font: 600 var(--fs-h2) / 1.08 var(--display);
+    font-variation-settings: var(--vars-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .carteles {
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font);
+  }
+
+  .cartel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: clamp(24rem, 60vh, 31rem);
+    padding: 1.6rem;
+    border-radius: 20px;
+    background: #10204f;
+    color: #fff;
+  }
+
+  .cartel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(0deg, #050a1ad9, #050a1a73 38%, #050a1a1f 70%, #050a1a59);
+  }
+
+  .cartel .ico {
+    width: 38px;
+    height: 38px;
+    color: #fff;
+    transition: transform 500ms var(--ease);
+  }
+
+  .cartel strong {
+    display: block;
+    font: 600 clamp(1.4rem, 1.2rem + 0.7vw, 1.75rem) / 1.12 var(--display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .cartel span {
+    display: block;
+    margin-top: 0.6rem;
+    color: #eaeefa;
+    font-size: 1.02rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  @media (hover: hover) {
+    .cartel:hover .ico {
+      transform: translateY(-4px) scale(1.1);
+    }
+  }
+
+  @media (min-width: 880px) {
+    .crear .wrap {
+      width: min(1400px, 100% - 32px);
+    }
+
+    .crear h2 {
+      padding-left: 0.4rem;
+    }
+
+    .carteles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* Móvil: carrusel con imán, que sangra hasta el borde de la pantalla */
+  @media (max-width: 879px) {
+    .carteles {
+      grid-auto-flow: column;
+      grid-auto-columns: min(78vw, 20rem);
+      margin-inline: calc(-1 * var(--gutter));
+      padding-inline: var(--gutter);
+      overflow-x: auto;
+      scroll-padding-inline: var(--gutter);
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .carteles::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cartel {
+      scroll-snap-align: start;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cartel .ico {
+      transition: none;
+    }
+  }
+</style>

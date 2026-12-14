@@ -12,9 +12,11 @@ interface Props {
   /** La misma página en cada idioma. */
   langLinks: { lang: Lang; href: string }[];
   topHref?: string;
+  /** Marca hecha de puntos que reacciona al cursor (solo en la home; la anima efectos.ts). */
+  huella?: boolean;
 }
 
-const { lang, sections, contactHref, langLinks, topHref = "#top" } = Astro.props;
+const { lang, sections, contactHref, langLinks, topHref = "#top", huella = false } = Astro.props;
 const t = labCopy[lang];
 const year = new Date().getFullYear();
 const mailHref = `mailto:hola@clevier.ai?subject=${encodeURIComponent(t.contact.subject)}`;
@@ -66,6 +68,8 @@ const mailHref = `mailto:hola@clevier.ai?subject=${encodeURIComponent(t.contact.
       </div>
     </div>
 
+    {huella && <canvas class="huella" data-huella aria-hidden="true" />}
+
     <div class="foot__bar">
       <p>© {year} Clevier</p>
       <nav class="foot__legal" aria-label={t.foot.legalAria}>
@@ -102,6 +106,15 @@ const mailHref = `mailto:hola@clevier.ai?subject=${encodeURIComponent(t.contact.
   .foot {
     padding-block: clamp(3rem, 2.5rem + 2.5vw, 4.5rem) 1.25rem;
     border-top: 1px solid var(--line);
+    background: var(--void);
+    color: var(--ink);
+  }
+
+  .huella {
+    display: block;
+    width: 100%;
+    height: clamp(7rem, 24vw, 21rem);
+    margin-top: 2rem;
   }
 
   .lockup--foot {

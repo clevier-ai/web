@@ -232,3 +232,119 @@
     transform: translateY(-6px);
   }
 }
+
+/* ══ Rediseño de la home: fondo claro (solo con .site--claro; legales y 404 siguen oscuras) ══
+   Siguen oscuros: la portada (.marco), la escena de Casos, el contacto, el pie y el aviso de cookies.
+   El selector lleva "html" delante para ganar a los estilos de cada componente sin depender del orden. */
+html .site.site--claro {
+  --void: #fbfbfd;
+  --surface: #f1f3f7;
+  --ink: #14171d;
+  --ink-2: #14171dd1;
+  --mute: #545b66;
+  --line: #14171d1c;
+  --line-2: #14171d2e;
+  --rule: #14171d66;
+}
+
+html .site.site--claro :is(.contact, .foot, .cc, .marco, .escena) {
+  --void: #0b1120;
+  --ink: #eef2ff;
+  --ink-2: #eef2ffcc;
+  --mute: #b9c1d3;
+  --line: #eef2ff1f;
+  --line-2: #eef2ff33;
+  --rule: #eef2ff6b;
+}
+
+html .site.site--claro :is(.contact, .foot, .marco, .escena) {
+  color: var(--ink);
+}
+
+/* La marca del menú es de tinta clara sobre oscuro por defecto; aquí va sobre fondo claro */
+html .site.site--claro .nav .lockup img {
+  filter: brightness(0);
+}
+
+/* Títulos de sección más grandes que en las páginas oscuras */
+html .site.site--claro {
+  --fs-h2: clamp(2rem, 1.4rem + 2.2vw, 3.2rem);
+}
+
+/* ── Piezas compartidas por varias secciones ── */
+
+/* Iconos de línea (sprite en LabIconos.astro) */
+.site .ico {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+/* Fotos y vídeos de fondo con movimiento lento. El vídeo solo se reproduce cuando se ve (efectos.ts). */
+.site .con-foto {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.site .foto {
+  position: absolute;
+  inset: -6%;
+  z-index: -2;
+  display: block;
+  width: 112%;
+  height: 112%;
+  max-width: none;
+  object-fit: cover;
+  transform-origin: var(--o, 50% 50%);
+  translate: var(--px, 0) var(--py, 0);
+  transition:
+    translate 800ms var(--ease),
+    scale 900ms var(--ease);
+  will-change: transform;
+  animation: deriva 26s ease-in-out infinite alternate;
+}
+
+.site video.foto {
+  background: #0b1120;
+  animation: none;
+}
+
+@keyframes deriva {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.1);
+  }
+}
+
+@media (hover: hover) {
+  .site .cartel.con-foto:hover .foto {
+    scale: 1.06;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site .foto {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Tela de luz: la dibuja efectos.ts con un único WebGL sobre los contenedores [data-tela] */
+.site .con-tela {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.site .tela {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+}

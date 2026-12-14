@@ -1,0 +1,37 @@
+---
+/* Iconos de línea (24×24) de Qué podemos crear, Oferta y servicios. Se usan con <use href="#i-…">.
+   Un solo sprite oculto para toda la página. */
+const symbols: [string, string][] = [
+  ["i-plat", `<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/>`],
+  ["i-asis", `<path d="M4 4h16v12h-9l-5 4v-4H4z"/><path d="M12 6.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5L8.5 10 11 9z"/>`],
+  ["i-auto", `<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>`],
+  ["i-inte", `<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.3 10.900l7.4-3.700M8.3 13.100l7.4 3.7"/>`],
+  ["i-erp", `<path d="M12 3l9 4.5-9 4.5-9-4.500zM3 12l9 4.5 9-4.500M3 16.500L12 21l9-4.5"/>`],
+  ["i-crm", `<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5.200a3 3 0 0 1 0 5.600M17.5 14.500c2 .8 3.5 2.8 3.5 5.5"/>`],
+  ["i-mas", `<path d="M12 5v14M5 12h14"/>`],
+  ["i-marcha", `<path d="M12 3v8M6.5 6.500a8 8 0 1 0 11 0"/>`],
+  ["i-proc", `<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><path d="M10 6.500h4.500a3 3 0 0 1 3 3V14"/>`],
+  ["i-org", `<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="16" width="6" height="5" rx="1"/><rect x="16" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/>`],
+  ["i-gest", `<path d="M4.5 18.500a9 9 0 1 1 15 0M12 14l4-5"/><circle cx="12" cy="14" r="1.3"/>`],
+  ["i-rayos", `<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.500L21 21"/>`],
+  ["i-form", `<path d="M2 9l10-5 10 5-10 5zM6 11.500V16c3 2.5 9 2.5 12 0v-4.5"/>`],
+  ["i-segu", `<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>`],
+]
+---
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  {
+    symbols.map(([id, body]) => (
+      <symbol
+        id={id}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        set:html={body}
+      />
+    ))
+  }
+</svg>

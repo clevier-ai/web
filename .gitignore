@@ -31,3 +31,6 @@ pnpm-debug.log*
 # python caches
 __pycache__/
 *.pyc
+
+# Maqueta de referencia del rediseño (30 MB, no se versiona)
+design/

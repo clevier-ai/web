@@ -1,0 +1,284 @@
+---
+/* Oferta: Desarrollo a medida e Implantación como protagonistas, y tres servicios de apoyo debajo.
+   La tarjeta de Implantación lleva una tela de luz animada (efectos.ts, data-tela). Foto de Unsplash (@flo_stk). */
+import type { LabCopy } from "../../i18n/lab";
+
+interface Props {
+  copy: LabCopy["offer"];
+}
+
+const { copy } = Astro.props;
+const devIcons = ["i-erp", "i-crm", "i-asis", "i-auto", "i-inte"] as const;
+const implIcons = ["i-marcha", "i-proc", "i-org", "i-gest"] as const;
+const svcIcons = ["i-rayos", "i-form", "i-segu"] as const;
+---
+
+<div class="oferta">
+  <article class="oferta__dev con-foto">
+    <img class="foto" src="/home/img/desarrollo.webp" alt="" width="1600" height="1103" loading="lazy" decoding="async" />
+    <h3>{copy.dev.title}</h3>
+    <p>{copy.dev.line}</p>
+    <ul>
+      {
+        copy.dev.chips.map((c, i) => (
+          <li>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <use href={`#${devIcons[i]}`} />
+            </svg>
+            {c}
+          </li>
+        ))
+      }
+      <li class="otra">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+          <use href="#i-mas" />
+        </svg>
+        {copy.dev.other}
+      </li>
+    </ul>
+    <a class="btn" href="#contacto">{copy.dev.cta}</a>
+  </article>
+
+  <article class="oferta__imp" data-tela="clara">
+    <h3>{copy.impl.title}</h3>
+    <p>{copy.impl.line}</p>
+    <dl>
+      {
+        copy.impl.items.map((it, i) => (
+          <div>
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+              <use href={`#${implIcons[i]}`} />
+            </svg>
+            <dt>{it.t}</dt>
+            <dd>{it.d}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </article>
+
+  <ul class="oferta__sv">
+    {
+      copy.services.map((s, i) => (
+        <li>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+            <use href={`#${svcIcons[i]}`} />
+          </svg>
+          <h3>{s.name}</h3>
+          <small>{s.meta}</small>
+          <p>{s.line}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .oferta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-top: 2.5rem;
+    font-family: var(--font);
+  }
+
+  .oferta h3 {
+    margin: 0;
+    color: #1a1c1e;
+    font: 600 1.45rem / 1.2 var(--display);
+    letter-spacing: -0.02em;
+  }
+
+  .oferta article {
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: 20px;
+  }
+
+  .oferta article h3 {
+    font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.4rem);
+  }
+
+  .oferta article > p {
+    max-width: 32rem;
+    margin: 0.8rem 0 0;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  /* Desarrollo a medida: tarjeta oscura sobre foto */
+  .oferta__dev {
+    background: #0f1830;
+    color: #c9d1e6;
+  }
+
+  .oferta .oferta__dev h3 {
+    color: #eef2ff;
+  }
+
+  .oferta__dev::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(160deg, #050a1ae6, #050a1ab3 60%, #050a1a80);
+  }
+
+  .oferta__dev > p {
+    color: #e3e9fa;
+  }
+
+  .oferta__dev ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+    margin: 1.75rem 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .oferta__dev li {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 4rem;
+    padding: 0.6rem 0.65rem;
+    border-radius: 12px;
+    background: #0b1430c7;
+    color: #eef2ff;
+    font-weight: 600;
+    font-size: 0.86rem;
+    line-height: 1.25;
+  }
+
+  .oferta__dev li.otra {
+    border: 2px dashed #6a92ff;
+    background: none;
+    color: #b9ccff;
+  }
+
+  .oferta__dev .ico {
+    color: #9ec5ff;
+  }
+
+  /* Implantación: tarjeta blanca con tela de luz */
+  .oferta__imp {
+    background: #fff;
+    color: #3b424d;
+    box-shadow: inset 0 0 0 1px #14171d1f;
+  }
+
+  .oferta__imp dl {
+    margin: 1.4rem 0 0;
+  }
+
+  .oferta__imp dl div {
+    position: relative;
+    padding: 0.95rem 0 0.95rem 3.25rem;
+    border-top: 1px solid #d6dbe3;
+  }
+
+  .oferta__imp dl div:last-child {
+    padding-bottom: 0;
+  }
+
+  .oferta__imp dt {
+    color: #1a1c1e;
+    font-weight: 600;
+    font-size: 1.05rem;
+  }
+
+  .oferta__imp dd {
+    margin: 0.15rem 0 0;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+
+  .oferta__imp .ico {
+    position: absolute;
+    left: 0.25rem;
+    top: 1.15rem;
+    width: 30px;
+    height: 30px;
+    color: #2450c8;
+  }
+
+  /* Servicios de apoyo */
+  .oferta__sv {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .oferta__sv li {
+    padding: 1.4rem 0;
+    border-top: 1px solid #bfc6d2;
+  }
+
+  .oferta__sv .ico {
+    width: 34px;
+    height: 34px;
+    margin-bottom: 0.8rem;
+    color: #2450c8;
+  }
+
+  .oferta__sv small {
+    display: block;
+    margin-top: 0.3rem;
+    color: #2450c8;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .oferta__sv p {
+    margin: 0.5rem 0 0;
+    color: #474d57;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 880px) {
+    .oferta {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .oferta__dev {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .oferta__dev ul {
+      flex: 1;
+      grid-auto-rows: 1fr;
+      width: 100%;
+    }
+
+    .oferta__dev li {
+      padding: 0.6rem 1rem;
+      font-size: 1rem;
+    }
+
+    .oferta__sv {
+      display: grid;
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(3, 1fr);
+      column-gap: 2.5rem;
+    }
+  }
+
+  @media (max-width: 879px) {
+    .oferta__dev li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      padding: 0.8rem;
+      font-size: 0.9rem;
+    }
+
+    .oferta__dev .ico {
+      width: 22px;
+      height: 22px;
+    }
+  }
+</style>

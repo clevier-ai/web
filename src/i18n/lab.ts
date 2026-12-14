@@ -19,6 +19,52 @@ export const langNames: Record<Lang, string> = { es: "Español", ca: "Català", 
 type Pair = { b: string; r: string };
 type Item = { tag: string; title: string; line: string };
 
+/** Textos de los tres ejemplos interactivos de Casos (los usa el script de LabCasos). */
+export type CasesDemo = {
+  note: string;
+  erp: {
+    bar: string;
+    kpis: [string, string, string];
+    head: [string, string, string];
+    model: string;
+    ok: string;
+    order: string;
+    ordering: string;
+    hint: string;
+    left: string;
+    none: string;
+    again: string;
+  };
+  orders: {
+    bar: string;
+    pick: string;
+    picks: [string, string, string];
+    channel: string;
+    /** Las partes entre [corchetes] son las que la IA "lee" y coloca en la ficha, en este orden: cantidad, producto, entrega. */
+    msgs: [string, string, string];
+    step: string;
+    reading: string;
+    stateReading: string;
+    created: string;
+    order: string;
+    fields: [string, string, string];
+  };
+  crm: {
+    bar: string;
+    /** {c} = nombre del cliente. */
+    call: string;
+    callDetail: string;
+    next: string;
+    nextDetail: string;
+    none: string;
+    noneDetail: string;
+    again: string;
+    cols: [string, string, string];
+    client: string;
+    hint: string;
+  };
+};
+
 export type LabCopy = {
   meta: { title: string; description: string };
   nav: {
@@ -31,16 +77,34 @@ export type LabCopy = {
     contact: string;
     home: string;
   };
-  hero: { title: string; cta: string; factsLabel: string; facts: [Pair, Pair, Pair] };
-  cases: { title: string; lede: string; today: string; weeks: string; items: [Item, Item, Item] };
-  live: { title: string; lede: string; bar: string; tag: string; ok: string; human: string; feed: string[] };
+  hero: {
+    title: string;
+    lead: string;
+    leadStrong: string;
+    cta: string;
+    ctaAlt: string;
+    morfAlt: string;
+    stagesLabel: string;
+    stages: [string, string, string];
+    factsLabel: string;
+    facts: [Pair, Pair, Pair];
+  };
+  create: { title: string; items: [{ name: string; line: string }, { name: string; line: string }, { name: string; line: string }, { name: string; line: string }] };
+  cases: {
+    title: [string, string];
+    lede: string;
+    tabsLabel: string;
+    items: [Item, Item, Item];
+    demo: CasesDemo;
+  };
   nos: { poster: string; line: string };
-  method: { title: string; lede: string; steps: { t: string; d: string }[] };
+  method: { title: string; lede: string; takes: string; steps: { t: string; d: string; r: string }[] };
   offer: {
     title: string;
     lede: string;
-    items: { name: string; meta: string; line: string }[];
-    dia: { chips: [string, string, string]; if: string; then: string; active: string; ifText: string; thenText: string; plus: string };
+    dev: { title: string; line: string; chips: [string, string, string, string, string]; other: string; cta: string };
+    impl: { title: string; line: string; items: { t: string; d: string }[] };
+    services: { name: string; meta: string; line: string }[];
   };
   faq: { title: string; lede: string; items: { q: string; a: string; ph?: boolean }[] };
   contact: {
@@ -87,8 +151,8 @@ const legal = (l: Lang): [string, string, string] => [routes[l].notice, routes[l
 export const labCopy: Record<Lang, LabCopy> = {
   es: {
     meta: {
-      title: "Clevier · Automatización que se queda en tu empresa",
-      description: "Automatización que se queda en tu empresa. Precio cerrado antes de construir. En marcha en semanas.",
+      title: "Clevier · Creamos soluciones tecnológicas a medida con IA",
+      description: "Creamos soluciones tecnológicas a medida con IA. La plataforma y el código son 100 % tuyos. Precio cerrado antes de construir. En marcha en semanas.",
     },
     nav: {
       sections: ["Casos", "Método", "Oferta", "Preguntas"],
@@ -101,118 +165,170 @@ export const labCopy: Record<Lang, LabCopy> = {
       navAria: "Secciones",
     },
     hero: {
-      title: "Automatización que se queda en tu empresa.",
-      cta: "Cuéntanos qué se repite",
+      title: "Creamos soluciones tecnológicas a\u00a0medida con\u00a0IA.",
+      lead: "Tú nos cuentas el problema y nosotros creamos la solución y la implantamos en tu empresa.",
+      leadStrong: "La plataforma y el código son 100\u00a0% tuyos.",
+      cta: "Ver cómo trabajamos",
+      ctaAlt: "Cuéntanos tu problema",
+      morfAlt: "Un hilo enredado se convierte, con ayuda de la IA, en una herramienta a medida",
+      stagesLabel: "Etapas",
+      stages: ["Tu problema", "La IA", "Tu solución"],
       factsLabel: "Compromisos",
       facts: [
         { b: "Precio cerrado", r: "antes de construir." },
-        { b: "En semanas,", r: "con un caso vuestro." },
-        { b: "Sin dependencia:", r: "la herramienta se queda." },
+        { b: "En semanas,", r: "con un caso tuyo." },
+        { b: "Sin dependencia:", r: "el código es tuyo." },
+      ],
+    },
+    create: {
+      title: "Qué podemos crear para ti.",
+      items: [
+        { name: "Plataformas a medida", line: "Creamos ERP, CRM u otras herramientas a medida para cada cliente." },
+        { name: "Asistentes con IA", line: "Responden con la información de tu empresa." },
+        { name: "Automatizaciones", line: "Correos, pedidos e informes que avanzan solos." },
+        { name: "Integraciones", line: "Conectamos tu correo, tus hojas y tu ERP." },
       ],
     },
     cases: {
-      title: "Empezamos por un atasco.",
-      lede: "Una tarea que se repite cada semana. Si no encaja, te lo decimos.",
-      today: "Hoy",
-      weeks: "En semanas",
+      title: ["Tú traes el problema.", "Nosotros, la solución."],
+      lede: "Cada empresa tiene su lío. Por ejemplo, estos.",
+      tabsLabel: "Elige un problema",
       items: [
-        { tag: "Administración", title: "El correo que se come la mañana", line: "Clasifica y deja solo lo que pide una persona." },
-        { tag: "Operaciones", title: "Pedidos que no se pierden", line: "Del mensaje al sistema, con el estado a la vista." },
-        { tag: "Dirección", title: "Informes sin copiar y pegar", line: "Los datos ya están. El informe, listo cuando toca." },
+        { tag: "Gestión", title: "Un Excel para cada cosa", line: "Lo juntamos todo en un ERP hecho para ti." },
+        { tag: "Operaciones", title: "Pedidos que se pierden", line: "Pasan del mensaje al sistema sin que nadie los copie." },
+        { tag: "Comercial", title: "Clientes que se enfrían", line: "Te creamos un CRM que avisa de a quién toca llamar." },
       ],
-    },
-    live: {
-      title: "Así se ve cuando ya está montado.",
-      lede: "Lo repetitivo pasa solo. Lo que necesita criterio llega a una persona, con el contexto ya preparado.",
-      bar: "Registro de hoy",
-      tag: "Ejemplo ilustrativo",
-      ok: "Hecho",
-      human: "A persona",
-      feed: [
-        "Factura de proveedor registrada en el ERP",
-        "Pedido #4821 de WhatsApp pasado a la hoja",
-        "3 adjuntos clasificados. Bandeja limpia",
-        "Informe semanal listo en Drive",
-        "2 correos urgentes derivados a una persona",
-        "Cliente avisado del estado de su pedido",
-      ],
+      demo: {
+        note: "Ejemplo ilustrativo",
+        erp: {
+          bar: "ERP a medida",
+          kpis: ["Pedidos", "Facturas", "Avisos de stock"],
+          head: ["Producto", "Unidades", "Estado"],
+          model: "Modelo",
+          ok: "Correcto",
+          order: "Pedir más",
+          ordering: "Pidiendo…",
+          hint: "Pruébalo: pide lo que falta.",
+          left: "Pedido hecho. Queda un aviso.",
+          none: "Todo en orden.",
+          again: "Volver a empezar",
+        },
+        orders: {
+          bar: "Pedidos automáticos",
+          pick: "Elige un mensaje:",
+          picks: ["Cajas", "Palés", "Unidades"],
+          channel: "WhatsApp",
+          msgs: [
+            "Hola, necesito [20 cajas] del [modelo A] para el [jueves]. ¡Gracias!",
+            "Buenas, ponme [8 palés] del [modelo C] para el [lunes], por favor.",
+            "¿Me podéis enviar [150 unidades] del [modelo B] para [mañana]?",
+          ],
+          step: "La IA lo lee y crea el pedido",
+          reading: "La IA lo está leyendo",
+          stateReading: "Leyendo…",
+          created: "Creado",
+          order: "Pedido #",
+          fields: ["Producto", "Cantidad", "Entrega"],
+        },
+        crm: {
+          bar: "CRM a medida",
+          call: "Hoy toca llamar a {c}",
+          callDetail: "No habláis desde hace 14 días y tiene una propuesta abierta.",
+          next: "Ahora toca llamar a {c}",
+          nextDetail: "Tu lista se ordena sola según a quién no puedes dejar escapar.",
+          none: "Nadie pendiente de llamar",
+          noneDetail: "Ya está todo al día.",
+          again: "Volver a empezar",
+          cols: ["Por llamar", "Propuesta", "Cerrado"],
+          client: "Cliente",
+          hint: "Pruébalo: pulsa un cliente para moverlo.",
+        },
+      },
     },
     nos: {
       poster: "Ni un chatbot genérico, ni un PowerPoint, ni una suscripción eterna.",
-      line: "Una pieza sobre vuestro proceso, en marcha y con precio cerrado. Se queda con vosotros.",
+      line: "Una solución hecha para ti, en marcha y con precio cerrado. La plataforma y el código son tuyos.",
     },
     method: {
-      title: "De la primera llamada a producción.",
-      lede: "Cuatro pasos. Sabes el precio antes de que construyamos nada.",
+      title: "Así trabajamos contigo.",
+      lede: "Cuatro pasos. Sabes el precio antes de que creemos nada.",
+      takes: "Te llevas",
       steps: [
-        { t: "El atasco", d: "Nos cuentas la tarea que se repite. Con una basta." },
-        { t: "El precio", d: "Lo cerramos antes de construir. Sin bolsa de horas." },
-        { t: "La prueba", d: "Lo ves funcionar con un caso vuestro. En semanas, no en trimestres." },
-        { t: "El día a día", d: "Se queda en casa. Quien ejecuta lo usa sin pedirnos permiso." },
+        { t: "El problema", d: "Nos cuentas qué no funciona. Con tus palabras, sin tecnicismos.", r: "Un sí o un no, claro" },
+        { t: "El precio", d: "Lo cerramos antes de empezar. Sin bolsa de horas.", r: "Un precio cerrado" },
+        { t: "La prueba", d: "La ves funcionar con un caso tuyo. En semanas, no en trimestres.", r: "Una primera versión para probar" },
+        { t: "La implantación", d: "La ponemos en marcha y adaptamos tus procesos y tu organización.", r: "La plataforma y todo el código" },
       ],
     },
     offer: {
       title: "Qué puedes encargarnos.",
-      lede: "Precio cerrado por pieza. Empieza por cualquiera.",
-      items: [
-        { name: "Rayos X", meta: "Una sesión", line: "Qué automatizar primero y qué no tocar." },
-        { name: "Implantación", meta: "En semanas", line: "Sobre el correo, la hoja o el ERP que ya usáis." },
-        { name: "Formación", meta: "Para el equipo", line: "Quien decide sabe qué hace la máquina." },
-        { name: "Seguimiento", meta: "Después", line: "Corregimos fallos y añadimos casos." },
-      ],
-      dia: {
-        chips: ["Correo", "Hoja", "ERP"],
-        if: "SI",
-        then: "ENTONCES",
-        active: "ACTIVA",
-        ifText: "llega un pedido",
-        thenText: "crear en el ERP",
-        plus: "+ caso",
+      lede: "Todo con precio cerrado. Empieza por donde quieras.",
+      dev: {
+        title: "Desarrollo a medida",
+        line: "Creamos tu solución y la conectamos con lo que ya usas. La plataforma y el código son tuyos.",
+        chips: ["ERP", "CRM", "Asistentes con IA", "Automatizaciones", "Integraciones"],
+        other: "O lo que necesites",
+        cta: "Cuéntanos tu problema",
       },
+      impl: {
+        title: "Implantación",
+        line: "La herramienta sola no basta. Te ayudamos a que tu empresa funcione con ella.",
+        items: [
+          { t: "Puesta en marcha", d: "Instalamos la solución y la arrancamos con tu equipo." },
+          { t: "Procesos", d: "Adaptamos tu forma de trabajar para sacarle partido." },
+          { t: "Organización", d: "Dejamos claro quién hace qué." },
+          { t: "Modelo de gestión", d: "Definimos cómo se decide y qué se mide." },
+        ],
+      },
+      services: [
+        { name: "Rayos X", meta: "Una sesión", line: "Vemos qué problema resolver primero y qué no tocar." },
+        { name: "Formación", meta: "Para tu equipo", line: "Aprende a usar la solución sin depender de nosotros." },
+        { name: "Seguimiento", meta: "Después de la entrega", line: "Corregimos fallos y añadimos mejoras." },
+      ],
     },
     faq: {
-      title: "Lo que suele preguntarse antes de empezar.",
+      title: "Lo que nos preguntan antes de empezar.",
       lede: "¿Falta la tuya? Escríbenos y te respondemos tal cual.",
       items: [
         {
           q: "¿Cuánto cuesta?",
-          a: "Lo cerramos antes de construir nada, por el alcance del trabajo y no por las horas. Si el alcance cambia, se vuelve a acordar antes de continuar.",
+          a: "Te damos un precio cerrado antes de empezar, por lo que hay que crear y no por las horas. Si algo cambia, lo acordamos contigo antes de seguir.",
         },
         {
           q: "¿Cuánto se tarda?",
-          a: "Semanas, no trimestres. Lo probáis con un caso real vuestro y lo que no encaja se corrige en esa fase.",
+          a: "Semanas, no trimestres. Lo pruebas con un caso real y corregimos lo que no encaje.",
         },
         {
-          q: "¿Tenemos que cambiar de herramientas?",
-          a: "No. Se monta sobre el correo, una hoja o el programa de gestión que ya usáis. No hay un sistema nuevo que aprender.",
+          q: "¿Tengo que cambiar de herramientas?",
+          a: "Solo si te conviene. Podemos trabajar sobre lo que ya usas o crearte una herramienta nueva.",
         },
         {
           q: "¿Qué necesitáis para empezar?",
-          a: "Con una tarea basta para valorar si tiene sentido. No hace falta un dossier ni reunir a todo el equipo en la primera llamada.",
+          a: "Que nos cuentes el problema. No hace falta un dossier ni reunir a todo el equipo en la primera llamada.",
         },
         {
           q: "¿Qué pasa con nuestros datos?",
-          a: "[Dónde se alojan los datos que trata la automatización, quién accede a ellos y cómo se cumple el RGPD.]",
+          a: "[Dónde se alojan los datos que trata la solución, quién accede a ellos y cómo se cumple el RGPD.]",
           ph: true,
         },
         {
-          q: "¿Y cuando terminéis?",
-          a: "La herramienta se queda en vuestra empresa. Si queréis, seguimos: corregimos fallos y añadimos casos, también con precio cerrado.",
+          q: "¿De quién es lo que creáis?",
+          a: "Tuyo. La plataforma y el código son 100\u00a0% tuyos. Si quieres, seguimos contigo: corregimos fallos y añadimos mejoras, también con precio cerrado.",
         },
       ],
     },
     contact: {
-      poster: "Cuéntanos el proceso.",
-      lede: "Te diremos si encaja y a qué precio, antes de construir nada.",
+      poster: "Cuéntanos el problema.",
+      lede: "Te decimos si podemos resolverlo y a qué precio, antes de crear nada.",
       alt: "¿Prefieres correo?",
-      subject: "Consulta sobre un proceso",
+      subject: "Tengo un problema que resolver",
       form: {
         name: "Nombre",
         email: "Correo",
         company: "Empresa",
         optional: "opcional",
-        message: "Qué tarea se repite",
-        placeholder: "Quién la hace, cada cuánto y con qué herramientas.",
+        message: "Qué problema tienes",
+        placeholder: "Qué pasa, a quién afecta y qué herramientas usas.",
         send: "Enviar",
         sending: "Enviando…",
         error: "No se ha podido enviar. Escríbenos a hola@clevier.ai.",
@@ -221,12 +337,12 @@ export const labCopy: Record<Lang, LabCopy> = {
       },
       done: {
         title: "Recibido.",
-        text: "Te respondemos en breve y te decimos si encaja y a qué precio.",
+        text: "Te respondemos en breve y te decimos si podemos resolverlo y a qué precio.",
         again: "Enviar otra consulta",
       },
     },
     foot: {
-      tagline: "Automatización que se queda en tu empresa. Desde Barcelona.",
+      tagline: "Creamos soluciones tecnológicas a medida con IA. Desde Barcelona.",
       top: "Volver arriba",
       topAria: "Clevier, volver arriba",
       legalAria: "Legal",
@@ -246,8 +362,8 @@ export const labCopy: Record<Lang, LabCopy> = {
 
   ca: {
     meta: {
-      title: "Clevier · Automatització que es queda a la teva empresa",
-      description: "Automatització que es queda a la teva empresa. Preu tancat abans de construir. En marxa en setmanes.",
+      title: "Clevier · Creem solucions tecnològiques a mida amb IA",
+      description: "Creem solucions tecnològiques a mida amb IA. La plataforma i el codi són 100 % teus. Preu tancat abans de construir. En marxa en setmanes.",
     },
     nav: {
       sections: ["Casos", "Mètode", "Oferta", "Preguntes"],
@@ -260,118 +376,170 @@ export const labCopy: Record<Lang, LabCopy> = {
       navAria: "Seccions",
     },
     hero: {
-      title: "Automatització que es queda a la teva empresa.",
-      cta: "Explica'ns què es repeteix",
+      title: "Creem solucions tecnològiques a\u00a0mida amb\u00a0IA.",
+      lead: "Tu ens expliques el problema i nosaltres creem la solució i la implantem a la teva empresa.",
+      leadStrong: "La plataforma i el codi són 100\u00a0% teus.",
+      cta: "Mira com treballem",
+      ctaAlt: "Explica'ns el teu problema",
+      morfAlt: "Un fil embolicat es converteix, amb l'ajuda de la IA, en una eina a mida",
+      stagesLabel: "Etapes",
+      stages: ["El teu problema", "La IA", "La teva solució"],
       factsLabel: "Compromisos",
       facts: [
         { b: "Preu tancat", r: "abans de construir." },
-        { b: "En setmanes,", r: "amb un cas vostre." },
-        { b: "Sense dependència:", r: "l'eina es queda." },
+        { b: "En setmanes,", r: "amb un cas teu." },
+        { b: "Sense dependència:", r: "el codi és teu." },
+      ],
+    },
+    create: {
+      title: "Què podem crear per a tu.",
+      items: [
+        { name: "Plataformes a mida", line: "Creem ERP, CRM o altres eines a mida per a cada client." },
+        { name: "Assistents amb IA", line: "Responen amb la informació de la teva empresa." },
+        { name: "Automatitzacions", line: "Correus, comandes i informes que avancen sols." },
+        { name: "Integracions", line: "Connectem el teu correu, els teus fulls i el teu ERP." },
       ],
     },
     cases: {
-      title: "Comencem per un embús.",
-      lede: "Una tasca que es repeteix cada setmana. Si no encaixa, t'ho diem.",
-      today: "Avui",
-      weeks: "En setmanes",
+      title: ["Tu portes el problema.", "Nosaltres, la solució."],
+      lede: "Cada empresa té el seu embolic. Per exemple, aquests.",
+      tabsLabel: "Tria un problema",
       items: [
-        { tag: "Administració", title: "El correu que es menja el matí", line: "Classifica i deixa només el que demana una persona." },
-        { tag: "Operacions", title: "Comandes que no es perden", line: "Del missatge al sistema, amb l'estat a la vista." },
-        { tag: "Direcció", title: "Informes sense copiar i enganxar", line: "Les dades ja hi són. L'informe, a punt quan toca." },
+        { tag: "Gestió", title: "Un Excel per a cada cosa", line: "Ho ajuntem tot en un ERP fet per a tu." },
+        { tag: "Operacions", title: "Comandes que es perden", line: "Passen del missatge al sistema sense que ningú les copiï." },
+        { tag: "Comercial", title: "Clients que es refreden", line: "Et creem un CRM que avisa a qui toca trucar." },
       ],
-    },
-    live: {
-      title: "Així es veu quan ja està muntat.",
-      lede: "El que és repetitiu passa sol. El que necessita criteri arriba a una persona, amb el context ja preparat.",
-      bar: "Registre d'avui",
-      tag: "Exemple il·lustratiu",
-      ok: "Fet",
-      human: "A persona",
-      feed: [
-        "Factura de proveïdor registrada a l'ERP",
-        "Comanda #4821 de WhatsApp passada al full",
-        "3 adjunts classificats. Safata neta",
-        "Informe setmanal a punt a Drive",
-        "2 correus urgents derivats a una persona",
-        "Client avisat de l'estat de la seva comanda",
-      ],
+      demo: {
+        note: "Exemple il·lustratiu",
+        erp: {
+          bar: "ERP a mida",
+          kpis: ["Comandes", "Factures", "Avisos d'estoc"],
+          head: ["Producte", "Unitats", "Estat"],
+          model: "Model",
+          ok: "Correcte",
+          order: "Demanar-ne més",
+          ordering: "Demanant…",
+          hint: "Prova-ho: demana el que falta.",
+          left: "Comanda feta. Queda un avís.",
+          none: "Tot en ordre.",
+          again: "Tornar a començar",
+        },
+        orders: {
+          bar: "Comandes automàtiques",
+          pick: "Tria un missatge:",
+          picks: ["Caixes", "Palets", "Unitats"],
+          channel: "WhatsApp",
+          msgs: [
+            "Hola, necessito [20 caixes] del [model A] per al [dijous]. Gràcies!",
+            "Bones, posa'm [8 palets] del [model C] per al [dilluns], si us plau.",
+            "Em podeu enviar [150 unitats] del [model B] per [demà]?",
+          ],
+          step: "La IA ho llegeix i crea la comanda",
+          reading: "La IA ho està llegint",
+          stateReading: "Llegint…",
+          created: "Creada",
+          order: "Comanda #",
+          fields: ["Producte", "Quantitat", "Lliurament"],
+        },
+        crm: {
+          bar: "CRM a mida",
+          call: "Avui toca trucar a {c}",
+          callDetail: "No hi parleu des de fa 14 dies i té una proposta oberta.",
+          next: "Ara toca trucar a {c}",
+          nextDetail: "La teva llista s'ordena sola segons a qui no pots deixar escapar.",
+          none: "Ningú pendent de trucar",
+          noneDetail: "Ja està tot al dia.",
+          again: "Tornar a començar",
+          cols: ["Per trucar", "Proposta", "Tancat"],
+          client: "Client",
+          hint: "Prova-ho: prem un client per moure'l.",
+        },
+      },
     },
     nos: {
       poster: "Ni un xatbot genèric, ni un PowerPoint, ni una subscripció eterna.",
-      line: "Una peça sobre el vostre procés, en marxa i amb preu tancat. Es queda amb vosaltres.",
+      line: "Una solució feta per a tu, en marxa i amb preu tancat. La plataforma i el codi són teus.",
     },
     method: {
-      title: "De la primera trucada a producció.",
-      lede: "Quatre passos. Saps el preu abans que construïm res.",
+      title: "Així treballem amb tu.",
+      lede: "Quatre passos. Saps el preu abans que creem res.",
+      takes: "T'emportes",
       steps: [
-        { t: "L'embús", d: "Ens expliques la tasca que es repeteix. Amb una n'hi ha prou." },
-        { t: "El preu", d: "El tanquem abans de construir. Sense bossa d'hores." },
-        { t: "La prova", d: "El veus funcionar amb un cas vostre. En setmanes, no en trimestres." },
-        { t: "El dia a dia", d: "Es queda a casa. Qui l'executa el fa servir sense demanar-nos permís." },
+        { t: "El problema", d: "Ens expliques què no funciona. Amb les teves paraules, sense tecnicismes.", r: "Un sí o un no, clar" },
+        { t: "El preu", d: "El tanquem abans de començar. Sense bossa d'hores.", r: "Un preu tancat" },
+        { t: "La prova", d: "La veus funcionar amb un cas teu. En setmanes, no en trimestres.", r: "Una primera versió per provar" },
+        { t: "La implantació", d: "La posem en marxa i adaptem els teus processos i la teva organització.", r: "La plataforma i tot el codi" },
       ],
     },
     offer: {
       title: "Què ens pots encarregar.",
-      lede: "Preu tancat per peça. Comença per la que vulguis.",
-      items: [
-        { name: "Raigs X", meta: "Una sessió", line: "Què automatitzar primer i què no tocar." },
-        { name: "Implantació", meta: "En setmanes", line: "Sobre el correu, el full o l'ERP que ja feu servir." },
-        { name: "Formació", meta: "Per a l'equip", line: "Qui decideix sap què fa la màquina." },
-        { name: "Seguiment", meta: "Després", line: "Corregim errors i afegim casos." },
-      ],
-      dia: {
-        chips: ["Correu", "Full", "ERP"],
-        if: "SI",
-        then: "LLAVORS",
-        active: "ACTIVA",
-        ifText: "arriba una comanda",
-        thenText: "crear-la a l'ERP",
-        plus: "+ cas",
+      lede: "Tot amb preu tancat. Comença per on vulguis.",
+      dev: {
+        title: "Desenvolupament a mida",
+        line: "Creem la teva solució i la connectem amb el que ja fas servir. La plataforma i el codi són teus.",
+        chips: ["ERP", "CRM", "Assistents amb IA", "Automatitzacions", "Integracions"],
+        other: "O el que necessitis",
+        cta: "Explica'ns el teu problema",
       },
+      impl: {
+        title: "Implantació",
+        line: "L'eina sola no n'hi ha prou. T'ajudem que la teva empresa funcioni amb ella.",
+        items: [
+          { t: "Posada en marxa", d: "Instal·lem la solució i l'arrenquem amb el teu equip." },
+          { t: "Processos", d: "Adaptem la teva manera de treballar per treure-li partit." },
+          { t: "Organització", d: "Deixem clar qui fa què." },
+          { t: "Model de gestió", d: "Definim com es decideix i què es mesura." },
+        ],
+      },
+      services: [
+        { name: "Raigs X", meta: "Una sessió", line: "Veiem quin problema resoldre primer i què no tocar." },
+        { name: "Formació", meta: "Per al teu equip", line: "Aprèn a fer servir la solució sense dependre de nosaltres." },
+        { name: "Seguiment", meta: "Després del lliurament", line: "Corregim errors i afegim millores." },
+      ],
     },
     faq: {
-      title: "El que se sol preguntar abans de començar.",
+      title: "El que ens pregunten abans de començar.",
       lede: "No hi és la teva? Escriu-nos i et responem tal qual.",
       items: [
         {
           q: "Quant costa?",
-          a: "El tanquem abans de construir res, per l'abast de la feina i no per les hores. Si l'abast canvia, es torna a acordar abans de continuar.",
+          a: "Et donem un preu tancat abans de començar, per allò que cal crear i no per les hores. Si alguna cosa canvia, ho acordem amb tu abans de continuar.",
         },
         {
           q: "Quant es triga?",
-          a: "Setmanes, no trimestres. Ho proveu amb un cas real vostre i el que no encaixa es corregeix en aquella fase.",
+          a: "Setmanes, no trimestres. Ho proves amb un cas real i corregim el que no encaixi.",
         },
         {
-          q: "Hem de canviar d'eines?",
-          a: "No. Es munta sobre el correu, un full o el programa de gestió que ja feu servir. No hi ha un sistema nou per aprendre.",
+          q: "Haig de canviar d'eines?",
+          a: "Només si et convé. Podem treballar sobre el que ja fas servir o crear-te una eina nova.",
         },
         {
           q: "Què necessiteu per començar?",
-          a: "Amb una tasca n'hi ha prou per valorar si té sentit. No cal un dossier ni reunir tot l'equip a la primera trucada.",
+          a: "Que ens expliquis el problema. No cal un dossier ni reunir tot l'equip a la primera trucada.",
         },
         {
           q: "Què passa amb les nostres dades?",
-          a: "[On s'allotgen les dades que tracta l'automatització, qui hi accedeix i com es compleix el RGPD.]",
+          a: "[On s'allotgen les dades que tracta la solució, qui hi accedeix i com es compleix el RGPD.]",
           ph: true,
         },
         {
-          q: "I quan acabeu?",
-          a: "L'eina es queda a la vostra empresa. Si voleu, continuem: corregim errors i afegim casos, també amb preu tancat.",
+          q: "De qui és el que creeu?",
+          a: "Teu. La plataforma i el codi són 100\u00a0% teus. Si vols, continuem amb tu: corregim errors i afegim millores, també amb preu tancat.",
         },
       ],
     },
     contact: {
-      poster: "Explica'ns el procés.",
-      lede: "Et direm si encaixa i a quin preu, abans de construir res.",
+      poster: "Explica'ns el problema.",
+      lede: "Et diem si podem resoldre'l i a quin preu, abans de crear res.",
       alt: "Prefereixes el correu?",
-      subject: "Consulta sobre un procés",
+      subject: "Tinc un problema per resoldre",
       form: {
         name: "Nom",
         email: "Correu",
         company: "Empresa",
         optional: "opcional",
-        message: "Quina tasca es repeteix",
-        placeholder: "Qui la fa, cada quan i amb quines eines.",
+        message: "Quin problema tens",
+        placeholder: "Què passa, a qui afecta i quines eines fas servir.",
         send: "Enviar",
         sending: "Enviant…",
         error: "No s'ha pogut enviar. Escriu-nos a hola@clevier.ai.",
@@ -380,12 +548,12 @@ export const labCopy: Record<Lang, LabCopy> = {
       },
       done: {
         title: "Rebut.",
-        text: "Et responem aviat i et diem si encaixa i a quin preu.",
+        text: "Et responem aviat i et diem si podem resoldre'l i a quin preu.",
         again: "Enviar una altra consulta",
       },
     },
     foot: {
-      tagline: "Automatització que es queda a la teva empresa. Des de Barcelona.",
+      tagline: "Creem solucions tecnològiques a mida amb IA. Des de Barcelona.",
       top: "Tornar a dalt",
       topAria: "Clevier, tornar a dalt",
       legalAria: "Legal",
@@ -405,8 +573,8 @@ export const labCopy: Record<Lang, LabCopy> = {
 
   en: {
     meta: {
-      title: "Clevier · Automation that stays in your company",
-      description: "Automation that stays in your company. Fixed price before we build. Up and running in weeks.",
+      title: "Clevier · We build custom technology solutions with AI",
+      description: "We build custom technology solutions with AI. The platform and the code are 100% yours. Fixed price before we build. Up and running in weeks.",
     },
     nav: {
       sections: ["Cases", "Method", "Services", "FAQ"],
@@ -419,118 +587,170 @@ export const labCopy: Record<Lang, LabCopy> = {
       navAria: "Sections",
     },
     hero: {
-      title: "Automation that stays in your company.",
-      cta: "Tell us what repeats",
+      title: "We build custom technology solutions with\u00a0AI.",
+      lead: "You tell us the problem; we build the solution and put it to work in your company.",
+      leadStrong: "The platform and the code are 100%\u00a0yours.",
+      cta: "See how we work",
+      ctaAlt: "Tell us your problem",
+      morfAlt: "A tangled thread turns, with the help of AI, into a custom tool",
+      stagesLabel: "Stages",
+      stages: ["Your problem", "The AI", "Your solution"],
       factsLabel: "Commitments",
       facts: [
         { b: "Fixed price", r: "before we build." },
         { b: "In weeks,", r: "with a case of yours." },
-        { b: "No lock-in:", r: "the tool stays." },
+        { b: "No lock-in:", r: "the code is yours." },
+      ],
+    },
+    create: {
+      title: "What we can build for you.",
+      items: [
+        { name: "Custom platforms", line: "We build ERPs, CRMs and other tools tailored to each client." },
+        { name: "AI assistants", line: "They answer using your company's information." },
+        { name: "Automations", line: "Emails, orders and reports that move on their own." },
+        { name: "Integrations", line: "We connect your email, your spreadsheets and your ERP." },
       ],
     },
     cases: {
-      title: "We start with a bottleneck.",
-      lede: "A task that repeats every week. If it doesn't fit, we'll tell you.",
-      today: "Today",
-      weeks: "In weeks",
+      title: ["You bring the problem.", "We bring the solution."],
+      lede: "Every company has its own mess. For example, these.",
+      tabsLabel: "Choose a problem",
       items: [
-        { tag: "Administration", title: "The inbox that eats the morning", line: "Sorts it and leaves only what needs a person." },
-        { tag: "Operations", title: "Orders that don't get lost", line: "From the message to the system, with the status in view." },
-        { tag: "Management", title: "Reports without copy and paste", line: "The data is already there. The report, ready when it's due." },
+        { tag: "Management", title: "A spreadsheet for everything", line: "We pull it all into an ERP built for you." },
+        { tag: "Operations", title: "Orders that get lost", line: "They go from message to system with nobody copying them." },
+        { tag: "Sales", title: "Customers going cold", line: "We build you a CRM that tells you who to call." },
       ],
-    },
-    live: {
-      title: "This is what it looks like once it's running.",
-      lede: "The repetitive part runs on its own. What needs judgement reaches a person, with the context ready.",
-      bar: "Today's log",
-      tag: "Illustrative example",
-      ok: "Done",
-      human: "To a person",
-      feed: [
-        "Supplier invoice logged in the ERP",
-        "WhatsApp order #4821 added to the sheet",
-        "3 attachments filed. Inbox clear",
-        "Weekly report ready in Drive",
-        "2 urgent emails passed to a person",
-        "Customer told the status of their order",
-      ],
+      demo: {
+        note: "Illustrative example",
+        erp: {
+          bar: "Custom ERP",
+          kpis: ["Orders", "Invoices", "Stock alerts"],
+          head: ["Product", "Units", "Status"],
+          model: "Model",
+          ok: "OK",
+          order: "Reorder",
+          ordering: "Ordering…",
+          hint: "Try it: reorder what's missing.",
+          left: "Order placed. One alert left.",
+          none: "All in order.",
+          again: "Start again",
+        },
+        orders: {
+          bar: "Automatic orders",
+          pick: "Choose a message:",
+          picks: ["Boxes", "Pallets", "Units"],
+          channel: "WhatsApp",
+          msgs: [
+            "Hi, I need [20 boxes] of [model A] for [Thursday]. Thanks!",
+            "Hello, I'd like [8 pallets] of [model C] for [Monday], please.",
+            "Could you send me [150 units] of [model B] for [tomorrow]?",
+          ],
+          step: "The AI reads it and creates the order",
+          reading: "The AI is reading it",
+          stateReading: "Reading…",
+          created: "Created",
+          order: "Order #",
+          fields: ["Product", "Quantity", "Delivery"],
+        },
+        crm: {
+          bar: "Custom CRM",
+          call: "Today, call {c}",
+          callDetail: "You haven't spoken in 14 days and they have an open proposal.",
+          next: "Next, call {c}",
+          nextDetail: "Your list sorts itself by who you can't afford to lose.",
+          none: "Nobody left to call",
+          noneDetail: "Everything is up to date.",
+          again: "Start again",
+          cols: ["To call", "Proposal", "Closed"],
+          client: "Customer",
+          hint: "Try it: tap a customer to move them.",
+        },
+      },
     },
     nos: {
       poster: "Not a generic chatbot, not a PowerPoint, not an endless subscription.",
-      line: "A piece built on your process, running and at a fixed price. It stays with you.",
+      line: "A solution made for you, up and running at a fixed price. The platform and the code are yours.",
     },
     method: {
-      title: "From the first call to production.",
+      title: "How we work with you.",
       lede: "Four steps. You know the price before we build anything.",
+      takes: "You get",
       steps: [
-        { t: "The bottleneck", d: "You tell us the task that repeats. One is enough." },
-        { t: "The price", d: "We fix it before building. No bank of hours." },
-        { t: "The trial", d: "You see it working with a case of yours. In weeks, not quarters." },
-        { t: "Day to day", d: "It stays in-house. Whoever runs it uses it without asking us." },
+        { t: "The problem", d: "You tell us what isn't working. In your own words, no jargon.", r: "A clear yes or no" },
+        { t: "The price", d: "We fix it before we start. No bank of hours.", r: "A fixed price" },
+        { t: "The trial", d: "You see it working with a case of yours. In weeks, not quarters.", r: "A first version to try" },
+        { t: "The rollout", d: "We put it to work and adapt your processes and your organisation.", r: "The platform and all the code" },
       ],
     },
     offer: {
       title: "What you can hire us for.",
-      lede: "Fixed price per piece. Start with any of them.",
-      items: [
-        { name: "X-ray", meta: "One session", line: "What to automate first and what to leave alone." },
-        { name: "Implementation", meta: "In weeks", line: "On the email, sheet or ERP you already use." },
-        { name: "Training", meta: "For the team", line: "Whoever decides knows what the machine does." },
-        { name: "Follow-up", meta: "Afterwards", line: "We fix faults and add cases." },
-      ],
-      dia: {
-        chips: ["Email", "Sheet", "ERP"],
-        if: "IF",
-        then: "THEN",
-        active: "ACTIVE",
-        ifText: "an order arrives",
-        thenText: "create it in the ERP",
-        plus: "+ case",
+      lede: "Everything at a fixed price. Start wherever you like.",
+      dev: {
+        title: "Custom development",
+        line: "We build your solution and connect it to what you already use. The platform and the code are yours.",
+        chips: ["ERP", "CRM", "AI assistants", "Automations", "Integrations"],
+        other: "Or whatever you need",
+        cta: "Tell us your problem",
       },
+      impl: {
+        title: "Rollout",
+        line: "The tool alone isn't enough. We help your company run with it.",
+        items: [
+          { t: "Go-live", d: "We install the solution and get it started with your team." },
+          { t: "Processes", d: "We adapt the way you work to get the most out of it." },
+          { t: "Organisation", d: "We make clear who does what." },
+          { t: "Management model", d: "We define how decisions are made and what gets measured." },
+        ],
+      },
+      services: [
+        { name: "X-ray", meta: "One session", line: "We see which problem to solve first and what to leave alone." },
+        { name: "Training", meta: "For your team", line: "Learn to use the solution without depending on us." },
+        { name: "Follow-up", meta: "After delivery", line: "We fix faults and add improvements." },
+      ],
     },
     faq: {
-      title: "What people usually ask before starting.",
+      title: "What people ask before starting.",
       lede: "Yours isn't here? Write to us and we'll answer it straight.",
       items: [
         {
           q: "How much does it cost?",
-          a: "We fix it before building anything, by the scope of the work, not by the hour. If the scope changes, we agree it again before going on.",
+          a: "We give you a fixed price before starting, for what has to be built and not by the hour. If something changes, we agree it with you before going on.",
         },
         {
           q: "How long does it take?",
-          a: "Weeks, not quarters. You try it with a real case of yours, and what doesn't fit is fixed in that phase.",
+          a: "Weeks, not quarters. You try it with a real case and we fix what doesn't fit.",
         },
         {
-          q: "Do we have to change our tools?",
-          a: "No. It's built on the email, spreadsheet or management software you already use. There's no new system to learn.",
+          q: "Do I have to change tools?",
+          a: "Only if it suits you. We can work on what you already use or build you a new tool.",
         },
         {
           q: "What do you need to get started?",
-          a: "One task is enough to judge whether it makes sense. No dossier, and no need to gather the whole team for the first call.",
+          a: "For you to tell us the problem. No dossier, and no need to gather the whole team for the first call.",
         },
         {
           q: "What happens to our data?",
-          a: "[Where the data the automation handles is hosted, who can access it and how GDPR is met.]",
+          a: "[Where the data the solution handles is hosted, who can access it and how GDPR is met.]",
           ph: true,
         },
         {
-          q: "And when you're done?",
-          a: "The tool stays in your company. If you like, we carry on: we fix faults and add cases, also at a fixed price.",
+          q: "Who owns what you build?",
+          a: "You do. The platform and the code are 100%\u00a0yours. If you like, we carry on with you: we fix faults and add improvements, also at a fixed price.",
         },
       ],
     },
     contact: {
-      poster: "Tell us about the process.",
-      lede: "We'll tell you whether it fits, and at what price, before building anything.",
+      poster: "Tell us the problem.",
+      lede: "We'll tell you whether we can solve it, and at what price, before building anything.",
       alt: "Prefer email?",
-      subject: "Question about a process",
+      subject: "I have a problem to solve",
       form: {
         name: "Name",
         email: "Email",
         company: "Company",
         optional: "optional",
-        message: "Which task repeats",
-        placeholder: "Who does it, how often and with which tools.",
+        message: "What's the problem",
+        placeholder: "What's happening, who it affects and which tools you use.",
         send: "Send",
         sending: "Sending…",
         error: "It could not be sent. Write to us at hola@clevier.ai.",
@@ -539,12 +759,12 @@ export const labCopy: Record<Lang, LabCopy> = {
       },
       done: {
         title: "Received.",
-        text: "We'll reply shortly and tell you whether it fits, and at what price.",
+        text: "We'll reply shortly and tell you whether we can solve it, and at what price.",
         again: "Send another enquiry",
       },
     },
     foot: {
-      tagline: "Automation that stays in your company. From Barcelona.",
+      tagline: "We build custom technology solutions with AI. From Barcelona.",
       top: "Back to top",
       topAria: "Clevier, back to top",
       legalAria: "Legal",
