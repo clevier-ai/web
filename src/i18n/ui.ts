@@ -343,8 +343,8 @@ export const copy = {
         heads: ["Qué es una cookie", "Qué usamos aquí", "Idioma", "Si esto cambia", "Cómo borrarlas"],
         paras: [
           "Un pequeño archivo que un sitio guarda en el navegador. Sirve, por ejemplo, para recordar una sesión.",
-          "Ninguna. Ni propia ni de terceros. No hay analítica, publicidad ni vídeos incrustados. Solo guardamos en el navegador, sin cookie, tu respuesta al aviso de cookies.",
-          "El idioma va en la dirección (por ejemplo, clevier.ai/ca). No guardamos una preferencia de idioma en el navegador.",
+          "Ninguna. Ni propia ni de terceros. No hay analítica, publicidad ni vídeos incrustados. Solo guardamos en el navegador, sin cookie, tu respuesta al aviso de cookies y el idioma, si lo eliges con el selector.",
+          "El idioma va en la dirección (por ejemplo, clevier.ai/ca). Solo si lo eliges con el selector, guardamos esa elección en el navegador (sin cookie) para llevarte a ese idioma la próxima vez.",
           "Si algún día usamos una cookie que no sea estrictamente necesaria, actualizaremos esta página antes y, cuando la ley lo exija, pediremos permiso.",
           "Desde la configuración del navegador puedes ver y borrar las cookies de cualquier sitio.",
         ],
@@ -504,8 +504,8 @@ export const copy = {
         heads: ["Què és una cookie", "Què fem servir", "Idioma", "Si això canvia", "Com esborrar-les"],
         paras: [
           "Un fitxer petit que un web desa al navegador. Serveix, per exemple, per recordar una sessió.",
-          "Cap. Ni pròpia ni de tercers. No hi ha analítica, publicitat ni vídeos incrustats. Només desem al navegador, sense cookie, la teva resposta a l'avís de cookies.",
-          "L'idioma va a l'adreça (per exemple, clevier.ai/ca). No desem una preferència d'idioma al navegador.",
+          "Cap. Ni pròpia ni de tercers. No hi ha analítica, publicitat ni vídeos incrustats. Només desem al navegador, sense cookie, la teva resposta a l'avís de cookies i l'idioma, si el tries amb el selector.",
+          "L'idioma va a l'adreça (per exemple, clevier.ai/ca). Només si el tries amb el selector, desem aquesta elecció al navegador (sense cookie) per portar-te a aquest idioma la propera vegada.",
           "Si algun dia fem servir una cookie que no sigui estrictament necessària, actualitzarem aquesta pàgina abans i, quan la llei ho exigeixi, demanarem permís.",
           "Des de la configuració del navegador pots veure i esborrar les cookies de qualsevol lloc.",
         ],
@@ -666,8 +666,8 @@ export const copy = {
         heads: ["What a cookie is", "What we use here", "Language", "If this changes", "How to delete them"],
         paras: [
           "A small file that a site saves in the browser. It is used, for example, to remember a session.",
-          "None. Neither our own nor third-party. There are no analytics, advertising or embedded videos. We only store in the browser, without a cookie, your answer to the cookie notice.",
-          "The language is part of the address (for example, clevier.ai/en). We do not store a language preference in the browser.",
+          "None. Neither our own nor third-party. There are no analytics, advertising or embedded videos. We only store in the browser, without a cookie, your answer to the cookie notice and your language, if you choose it with the selector.",
+          "The language is part of the address (for example, clevier.ai/en). Only if you choose it with the selector do we store that choice in the browser (no cookie) so we can take you to that language next time.",
           "If one day we use a cookie that is not strictly necessary, we will update this page first and, where the law requires it, ask for permission.",
           "From your browser settings you can see and delete the cookies of any site.",
         ],

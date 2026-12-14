@@ -391,6 +391,17 @@ const mailHref = `mailto:hola@clevier.ai?subject=${encodeURIComponent(t.contact.
 </style>
 
 <script>
+  // Footer: la elección de idioma se recuerda (localStorage, sin cookie).
+  document.querySelectorAll<HTMLAnchorElement>(".foot__lang a[hreflang]").forEach((a) =>
+    a.addEventListener("click", () => {
+      try {
+        localStorage.setItem("clv-lang", a.hreflang);
+      } catch {
+        /* sin almacenamiento: no se recuerda */
+      }
+    }),
+  );
+
   // Footer: copiar el correo (solo si el navegador lo permite).
   const copyBtn = document.querySelector<HTMLButtonElement>("[data-copy]");
   if (copyBtn && navigator.clipboard) {

@@ -1,6 +1,7 @@
 ---
-/* "Qué podemos crear para ti": cuatro carteles con vídeo. En móvil son un carrusel que se desliza.
-   Vídeos de Pexels: 8266174, 4035217, 32386532, 5223113. Pósters de Unsplash (@anniespratt, @brunxs, @simonkadula, @benjamin_chambon). */
+/* "Qué podemos crear para ti": cuatro tarjetas con una maqueta animada de cada tipo de solución
+   (HTML + CSS, sin imágenes: pesan 0 KB y comparten tratamiento de color). Cada tarjeta lleva al formulario
+   con el tema ya indicado (data-topic, lo recoge LabPage). En móvil son un carrusel. */
 import type { LabCopy } from "../../i18n/lab";
 
 interface Props {
@@ -8,12 +9,9 @@ interface Props {
 }
 
 const { copy } = Astro.props;
-const media = [
-  { icon: "i-plat", file: "plataformas" },
-  { icon: "i-asis", file: "asistentes" },
-  { icon: "i-auto", file: "automatizaciones" },
-  { icon: "i-inte", file: "integraciones" },
-] as const;
+const { mock } = copy;
+const icons = ["i-plat", "i-asis", "i-auto", "i-inte"] as const;
+const kinds = ["erp", "chat", "flow", "net"] as const;
 ---
 
 <section class="sec crear" aria-labelledby="crear-title">
@@ -22,25 +20,71 @@ const media = [
     <ul class="carteles">
       {
         copy.items.map((it, i) => (
-          <li class="cartel con-foto">
-            <video
-              class="foto"
-              data-video
-              src={`/home/video/${media[i].file}.mp4`}
-              poster={`/home/img/${media[i].file}.webp`}
-              muted
-              loop
-              playsinline
-              preload="none"
-              aria-hidden="true"
-            />
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
-              <use href={`#${media[i].icon}`} />
-            </svg>
-            <div>
-              <strong>{it.name}</strong>
-              <span>{it.line}</span>
-            </div>
+          <li>
+            <a class={`cartel cartel--${kinds[i]}`} href="#contacto" data-topic={it.name}>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+                <use href={`#${icons[i]}`} />
+              </svg>
+              <svg class="go" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M4 12 12 4M5.5 4H12v6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+
+              <div class="vis" aria-hidden="true">
+                {i === 0 && (
+                  <div class="m-erp">
+                    <div class="m-erp__side"><i /><i /><i /><i /></div>
+                    <div class="m-erp__main">
+                      <div class="m-erp__kpis">
+                        {mock.erp.map((k, n) => (
+                          <div style={`--n:${n}`}><small>{k}</small><b /></div>
+                        ))}
+                      </div>
+                      <div class="m-erp__chart">
+                        {[38, 55, 44, 70, 62, 86, 74].map((h, n) => <i style={`--h:${h}%;--n:${n}`} />)}
+                      </div>
+                      <div class="m-erp__rows"><i /><i /><i /></div>
+                    </div>
+                  </div>
+                )}
+                {i === 1 && (
+                  <div class="m-chat">
+                    <p class="m-chat__q">{mock.chat.q}</p>
+                    <div class="m-chat__r">
+                      <p class="m-chat__dots"><i /><i /><i /></p>
+                      <p class="m-chat__a">{mock.chat.a}</p>
+                    </div>
+                  </div>
+                )}
+                {i === 2 && (
+                  <div class="m-flow">
+                    {mock.flow.map((f, n) => (
+                      <>
+                        <span class="m-flow__n" style={`--n:${n}`}>{f}</span>
+                        {n < 2 && <span class="m-flow__l" style={`--n:${n}`}><i /></span>}
+                      </>
+                    ))}
+                    <span class="m-flow__ok"><svg viewBox="0 0 16 16" fill="none"><path d="m3.5 8.5 3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                  </div>
+                )}
+                {i === 3 && (
+                  <div class="m-net">
+                    <svg viewBox="0 0 220 150" fill="none">
+                      <path d="M40 30 L110 75 M40 120 L110 75 M190 75 L110 75" />
+                      <circle class="p p1" r="3" /><circle class="p p2" r="3" /><circle class="p p3" r="3" />
+                    </svg>
+                    <span class="m-net__hub">{mock.hub}</span>
+                    <span class="m-net__a">{mock.nodes[0]}</span>
+                    <span class="m-net__b">{mock.nodes[1]}</span>
+                    <span class="m-net__c">{mock.nodes[2]}</span>
+                  </div>
+                )}
+              </div>
+
+              <div class="cartel__t">
+                <strong>{it.name}</strong>
+                <span>{it.line}</span>
+              </div>
+            </a>
           </li>
         ))
       }
@@ -58,7 +102,7 @@ const media = [
     margin: 0 0 clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
     font: 600 var(--fs-h2) / 1.08 var(--display);
     font-variation-settings: var(--vars-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.018em;
     text-wrap: balance;
   }
 
@@ -71,52 +115,528 @@ const media = [
     font-family: var(--font);
   }
 
+  /* Todas comparten fondo (azul marca con rejilla de puntos): cambian solo la maqueta y el matiz */
   .cartel {
+    --hue: 222;
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    min-height: clamp(24rem, 60vh, 31rem);
-    padding: 1.6rem;
+    height: 100%;
+    min-height: clamp(24rem, 56vh, 29rem);
+    padding: 1.5rem;
+    overflow: hidden;
     border-radius: 20px;
-    background: #10204f;
+    background:
+      radial-gradient(120% 80% at 80% 0%, hsl(var(--hue) 80% 38% / 0.55), transparent 60%),
+      radial-gradient(circle, #ffffff1f 1px, transparent 1.5px) 0 0 / 22px 22px,
+      #0a1230;
     color: #fff;
+    text-decoration: none;
+    transition: transform 400ms var(--ease), box-shadow 400ms var(--ease);
   }
 
-  .cartel::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(0deg, #050a1ad9, #050a1a73 38%, #050a1a1f 70%, #050a1a59);
+  .cartel--chat {
+    --hue: 200;
+  }
+
+  .cartel--flow {
+    --hue: 235;
+  }
+
+  .cartel--net {
+    --hue: 214;
   }
 
   .cartel .ico {
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     color: #fff;
-    transition: transform 500ms var(--ease);
+  }
+
+  .cartel .go {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    width: 22px;
+    height: 22px;
+    color: #ffffff99;
+    transition: transform 300ms var(--ease), color 200ms;
+  }
+
+  .cartel:focus-visible {
+    outline: 2px solid #9ec5ff;
+    outline-offset: 3px;
+  }
+
+  .cartel__t {
+    margin-top: auto;
   }
 
   .cartel strong {
     display: block;
     font: 600 clamp(1.4rem, 1.2rem + 0.7vw, 1.75rem) / 1.12 var(--display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
 
-  .cartel span {
+  .cartel__t span {
     display: block;
     margin-top: 0.6rem;
-    color: #eaeefa;
+    color: #e3e9fa;
     font-size: 1.02rem;
     line-height: 1.45;
     text-wrap: pretty;
   }
 
+  .vis {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    margin-block: 1rem;
+    font-size: 0.78rem;
+  }
+
   @media (hover: hover) {
-    .cartel:hover .ico {
-      transform: translateY(-4px) scale(1.1);
+    .cartel:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 24px 50px -24px #1d49c9aa;
     }
+
+    .cartel:hover .go {
+      color: #fff;
+      transform: translate(3px, -3px);
+    }
+  }
+
+  /* ── 1 · ERP: panel con indicadores, gráfico que crece y filas ── */
+  .m-erp {
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    width: min(100%, 17rem);
+    overflow: hidden;
+    border-radius: 12px;
+    background: #e9ecf1;
+    box-shadow: 0 18px 40px -16px #02061699;
+  }
+
+  .m-erp__side {
+    display: grid;
+    align-content: start;
+    gap: 0.45rem;
+    padding: 0.7rem 0.55rem;
+    background: #1a2a5e;
+  }
+
+  .m-erp__side i {
+    height: 0.4rem;
+    border-radius: 3px;
+    background: #ffffff55;
+  }
+
+  .m-erp__side i:first-child {
+    background: #6a92ff;
+  }
+
+  .m-erp__main {
+    display: grid;
+    gap: 0.55rem;
+    padding: 0.7rem;
+  }
+
+  .m-erp__kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.4rem;
+  }
+
+  .m-erp__kpis div {
+    padding: 0.4rem 0.45rem;
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .m-erp__kpis small {
+    display: block;
+    color: #565c66;
+    font-size: 0.6rem;
+  }
+
+  .m-erp__kpis b {
+    display: block;
+    width: 55%;
+    height: 0.55rem;
+    margin-top: 0.3rem;
+    border-radius: 3px;
+    background: #2f62e8;
+    transform-origin: left;
+    animation: m-grow 5s var(--ease) infinite;
+    animation-delay: calc(var(--n) * 120ms);
+  }
+
+  .m-erp__chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.3rem;
+    height: 3.6rem;
+    padding: 0.4rem 0.5rem 0;
+    border-radius: 6px;
+    background: #fff;
+  }
+
+  .m-erp__chart i {
+    flex: 1;
+    height: var(--h);
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(#4d7cff, #2f62e8);
+    transform-origin: bottom;
+    animation: m-rise 5s var(--ease) infinite;
+    animation-delay: calc(var(--n) * 90ms);
+  }
+
+  .m-erp__rows {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .m-erp__rows i {
+    height: 0.45rem;
+    border-radius: 3px;
+    background: #cdd3dd;
+  }
+
+  .m-erp__rows i:nth-child(2) {
+    width: 80%;
+  }
+
+  .m-erp__rows i:nth-child(3) {
+    width: 60%;
+  }
+
+  @keyframes m-rise {
+    0%,
+    8% {
+      transform: scaleY(0.12);
+    }
+    30%,
+    100% {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes m-grow {
+    0%,
+    8% {
+      transform: scaleX(0.15);
+    }
+    30%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  /* ── 2 · Asistente: pregunta, puntos que escriben y respuesta ── */
+  .m-chat {
+    display: grid;
+    gap: 0.6rem;
+    width: min(100%, 17rem);
+    font-size: 0.82rem;
+    line-height: 1.35;
+  }
+
+  .m-chat p {
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 14px;
+  }
+
+  .m-chat__q {
+    justify-self: end;
+    max-width: 85%;
+    border-bottom-right-radius: 4px;
+    background: #ffffff26;
+    color: #fff;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+
+  .m-chat__a {
+    justify-self: start;
+    max-width: 90%;
+    border-bottom-left-radius: 4px;
+    background: #fff;
+    color: #14171d;
+    animation: m-answer 8s infinite;
+  }
+
+  .m-chat__r {
+    display: grid;
+  }
+
+  .m-chat__r > p {
+    grid-area: 1 / 1;
+  }
+
+  .m-chat__dots {
+    align-self: start;
+    justify-self: start;
+    display: flex;
+    gap: 0.25rem;
+    width: max-content;
+    border-bottom-left-radius: 4px;
+    background: #fff;
+    animation: m-typing 8s infinite;
+  }
+
+  .m-chat__dots i {
+    width: 0.38rem;
+    height: 0.38rem;
+    border-radius: 50%;
+    background: #6c7890;
+    animation: m-dot 1s infinite;
+  }
+
+  .m-chat__dots i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .m-chat__dots i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+
+  @keyframes m-dot {
+    50% {
+      transform: translateY(-3px);
+      opacity: 0.5;
+    }
+  }
+
+  @keyframes m-typing {
+    0%,
+    10% {
+      opacity: 0;
+    }
+    14%,
+    34% {
+      opacity: 1;
+    }
+    38%,
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes m-answer {
+    0%,
+    36% {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    42%,
+    92% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ── 3 · Automatización: tres pasos unidos; un punto viaja y termina en ✓ ── */
+  .m-flow {
+    display: flex;
+    align-items: center;
+    width: min(100%, 17rem);
+  }
+
+  .m-flow__n {
+    padding: 0.5rem 0.65rem;
+    border-radius: 10px;
+    background: #fff;
+    color: #14171d;
+    font-weight: 600;
+    font-size: 0.74rem;
+    white-space: nowrap;
+    box-shadow: 0 10px 24px -12px #02061699;
+    animation: m-step 6s infinite;
+    animation-delay: calc(var(--n) * 1s);
+  }
+
+  .m-flow__l {
+    position: relative;
+    flex: 1;
+    min-width: 0.7rem;
+    height: 2px;
+    background: #ffffff44;
+  }
+
+  .m-flow__l i {
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #9ec5ff;
+    box-shadow: 0 0 10px #9ec5ff;
+    animation: m-run 6s infinite;
+    animation-delay: calc(var(--n) * 1s + 0.4s);
+  }
+
+  .m-flow__ok {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    margin-left: 0.4rem;
+    border-radius: 50%;
+    background: #3ddea8;
+    color: #06231b;
+    animation: m-ok 6s infinite;
+  }
+
+  .m-flow__ok svg {
+    width: 0.9rem;
+  }
+
+  @keyframes m-run {
+    0% {
+      left: 0;
+      opacity: 0;
+    }
+    5% {
+      opacity: 1;
+    }
+    18% {
+      left: calc(100% - 6px);
+      opacity: 1;
+    }
+    22%,
+    100% {
+      left: calc(100% - 6px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes m-step {
+    0%,
+    4% {
+      transform: scale(1);
+    }
+    8% {
+      transform: scale(1.08);
+    }
+    16%,
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes m-ok {
+    0%,
+    40% {
+      transform: scale(0.6);
+      opacity: 0.35;
+    }
+    50%,
+    90% {
+      transform: scale(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(0.6);
+      opacity: 0.35;
+    }
+  }
+
+  /* ── 4 · Integraciones: tres herramientas conectadas a tu empresa ── */
+  .m-net {
+    position: relative;
+    width: min(100%, 15rem);
+    aspect-ratio: 220 / 150;
+  }
+
+  .m-net svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .m-net path {
+    stroke: #ffffff55;
+    stroke-width: 1.5;
+    stroke-dasharray: 3 4;
+  }
+
+  .m-net .p {
+    fill: #9ec5ff;
+    filter: drop-shadow(0 0 4px #9ec5ff);
+    offset-rotate: 0deg;
+    animation: m-pkt 4s linear infinite;
+  }
+
+  .m-net .p1 {
+    offset-path: path("M40 30 L110 75");
+  }
+
+  .m-net .p2 {
+    offset-path: path("M40 120 L110 75");
+    animation-delay: 1.3s;
+  }
+
+  .m-net .p3 {
+    offset-path: path("M190 75 L110 75");
+    animation-delay: 2.6s;
+  }
+
+  @keyframes m-pkt {
+    from {
+      offset-distance: 0%;
+      opacity: 1;
+    }
+    70%,
+    to {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
+
+  .m-net span {
+    position: absolute;
+    translate: -50% -50%;
+    padding: 0.35rem 0.6rem;
+    border-radius: 8px;
+    background: #fff;
+    color: #14171d;
+    font-weight: 600;
+    font-size: 0.7rem;
+    white-space: nowrap;
+  }
+
+  .m-net__hub {
+    left: 50%;
+    top: 50%;
+    background: #2f62e8 !important;
+    color: #fff !important;
+    box-shadow: 0 0 0 5px #4d7cff44;
+  }
+
+  .m-net__a {
+    left: 18%;
+    top: 20%;
+  }
+
+  .m-net__b {
+    left: 18%;
+    top: 80%;
+  }
+
+  .m-net__c {
+    left: 86%;
+    top: 50%;
   }
 
   @media (min-width: 880px) {
@@ -150,14 +670,24 @@ const media = [
       display: none;
     }
 
-    .cartel {
+    .carteles li {
       scroll-snap-align: start;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .cartel .ico {
-      transition: none;
+    .cartel,
+    .cartel * {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .m-chat__a {
+      opacity: 1;
+    }
+
+    .m-chat__dots {
+      display: none;
     }
   }
 </style>

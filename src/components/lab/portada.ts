@@ -46,8 +46,10 @@
   const cerca = (P, d) => { const L = []; for (let i = 1; i < N; i++) if (Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]) < d) L.push([i - 1, i]); return L; };
   const red = []; for (let i = 0; i < N; i += 7) for (const s of [34, 55, 89]) if (i + s < N && (i % 5 === 0) === ((i + s) % 5 === 0)) red.push([i, i + s]);
   const enl = [cerca(A, .3), red, cerca(C, .09)], alfa = [.34, .3, .5];
-  let W = 0, H = 0, vivo = false, raf = 0, ult = 0;
-  const med = () => { const d = Math.min(devicePixelRatio || 1, 2), r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
+  // En móvil: menos píxeles y 30 fps (la figura es la misma, gasta la mitad de batería)
+  const movil = matchMedia('(max-width: 879px)').matches;
+  let W = 0, H = 0, vivo = false, raf = 0, ult = 0, salto = 0;
+  const med = () => { const d = Math.min(devicePixelRatio || 1, movil ? 1.5 : 2), r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); };
   const P = Array.from({ length: N }, () => [0, 0, 1]);            // posición en pantalla
   const X = A.map(p => [...p]), V = A.map(() => [0, 0, 0]);        // posición y velocidad en 3D
   const O = A.map(() => [0, 0]);                                   // empuje del cursor
@@ -93,7 +95,7 @@
     if (llega > 0) { cx.strokeStyle = `rgba(${act === 1 ? AZ : BL},${alfa[act] * llega})`; cx.lineWidth = act === 0 ? 1.6 : 1; cx.beginPath(); for (const [i, j] of enl[act]) { cx.moveTo(P[i][0], P[i][1]); cx.lineTo(P[j][0], P[j][1]); } cx.stroke(); }
     for (let i = 0; i < N; i++) { const p = P[i], q = quieto || desde > .3 + ret[i] * .6 ? act : ant, r = (q === 0 ? 1 : 1.35) * Math.pow(p[2], 2.2); cx.fillStyle = `rgba(${color[q](i)},${Math.min(1, .25 + .6 * Math.pow(p[2], 3))})`; cx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); }
   }
-  const bucle = t => { if (!vivo) return; pinta(Math.min(.04, (t - ult) / 1000 || .016)); ult = t; raf = requestAnimationFrame(bucle); };
+  const bucle = t => { if (!vivo) return; raf = requestAnimationFrame(bucle); if (movil && salto++ % 2) return; pinta(Math.min(.04, (t - ult) / 1000 || .016)); ult = t; };
   const anda = v => { if (v === vivo) return; vivo = v; if (v) { ult = performance.now(); raf = requestAnimationFrame(bucle); } else cancelAnimationFrame(raf); };
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 

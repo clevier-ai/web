@@ -1,4 +1,10 @@
 ---
+import "../styles/fonts.css";
+// Tipografías del primer pantallazo: se precargan para que el titular no salte al cargar.
+import frauncesLatin from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2?url";
+import figtreeLatin from "@fontsource/figtree/files/figtree-latin-400-normal.woff2?url";
+import figtreeLatin600 from "@fontsource/figtree/files/figtree-latin-600-normal.woff2?url";
+
 interface Props {
   lang?: string;
   alternates?: { lang: string; href: string }[];
@@ -15,6 +21,10 @@ interface Props {
   path?: string;
   /** true en las páginas públicas; el resto (pruebas de /lab) sale con noindex. */
   index?: boolean;
+  /** Imágenes que conviene precargar (la del primer pantallazo). */
+  preloadImages?: string[];
+  /** Datos estructurados extra (schema.org), además de la organización. */
+  jsonLd?: object[];
 }
 
 const SITE = "https://clevier.ai";
@@ -33,6 +43,8 @@ const {
   ogImage,
   path,
   index = false,
+  preloadImages = [],
+  jsonLd = [],
 } = Astro.props;
 
 const ogLocale = locales[lang] ?? "es_ES";
@@ -50,14 +62,6 @@ const organization = {
   knowsLanguage: ["ca", "es", "en"],
 };
 
-if (brandFonts) {
-  await import("@fontsource-variable/fraunces/full.css");
-  await import("@fontsource/figtree/400.css");
-  await import("@fontsource/figtree/500.css");
-  await import("@fontsource/figtree/600.css");
-  await import("@fontsource/jetbrains-mono/400.css");
-  await import("@fontsource/jetbrains-mono/500.css");
-}
 ---
 
 <!doctype html>
@@ -72,6 +76,17 @@ if (brandFonts) {
     {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={abs(a.href)} />)}
     {index && xDefault && <link rel="alternate" hreflang="x-default" href={abs(xDefault.href)} />}
     {index && <script is:inline type="application/ld+json" set:html={JSON.stringify(organization)} />}
+    {index && jsonLd.map((d) => <script is:inline type="application/ld+json" set:html={JSON.stringify(d)} />)}
+    {
+      brandFonts && (
+        <>
+          <link rel="preload" href={frauncesLatin} as="font" type="font/woff2" crossorigin />
+          <link rel="preload" href={figtreeLatin} as="font" type="font/woff2" crossorigin />
+          <link rel="preload" href={figtreeLatin600} as="font" type="font/woff2" crossorigin />
+        </>
+      )
+    }
+    {preloadImages.map((href) => <link rel="preload" as="image" href={href} fetchpriority="high" />)}
     {theme === "dark" && <style is:inline set:html={`html{background:${themeColor};color-scheme:dark}`} />}
     {
       ogImage && (

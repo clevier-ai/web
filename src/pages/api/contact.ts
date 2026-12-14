@@ -22,6 +22,17 @@ export const POST: APIRoute = async ({ request }) => {
   const company = get("company").slice(0, 160);
   const message = get("message").slice(0, 5000);
 
+  // Antispam opcional: si hay secreto de Turnstile configurado, se exige un token válido.
+  const secret = (env as unknown as Record<string, string | undefined>).TURNSTILE_SECRET;
+  if (secret) {
+    const check = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body: new URLSearchParams({ secret, response: get("cf-turnstile-response") }),
+    });
+    const verdict = (await check.json().catch(() => ({}))) as { success?: boolean };
+    if (!verdict.success) return new Response("Invalid", { status: 400 });
+  }
+
   if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return new Response("Invalid", { status: 400 });
   }

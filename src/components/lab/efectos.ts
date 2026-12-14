@@ -118,5 +118,5 @@ vec3 o=mix(mix(A,B,z),C,f*.72);o+=(C-o)*l*.22*s;o+=(h(gl_FragCoord.xy)-.5)*.022;
   const io = new IntersectionObserver(es => es.forEach(e => { e.isIntersecting ? ve.add(e.target) : ve.delete(e.target); decide(e.target); }), { rootMargin: '200px' });
   vs.forEach(v => io.observe(v));
   document.addEventListener('visibilitychange', () => vs.forEach(decide));
-  document.querySelector('.casos__tabs')?.addEventListener('click', () => setTimeout(() => vs.forEach(decide)));
+  ['click', 'keydown'].forEach(ev => document.querySelector('.casos__tabs')?.addEventListener(ev, () => setTimeout(() => vs.forEach(decide))));
 })();

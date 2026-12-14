@@ -10,7 +10,7 @@ import LabOferta from "./LabOferta.astro";
 import LabIconos from "./LabIconos.astro";
 import LabConsent from "./LabConsent.astro";
 import LabFooter from "./LabFooter.astro";
-import { labCopy, labPaths, langLinks } from "../../i18n/lab";
+import { labCopy, labPaths, langLinks, langNames } from "../../i18n/lab";
 import { copy as siteCopy, langs, type Lang } from "../../i18n/ui";
 import "../../styles/lab.css";
 
@@ -31,6 +31,25 @@ const threads = [
   "M0 60 H272 M256 49 L273 60 L256 71",
 ];
 
+// Datos estructurados: preguntas frecuentes y servicio (ayudan a los buscadores a mostrarlos enriquecidos).
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqItems.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+const serviceLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: t.hero.title.replace(/\u00a0/g, " "),
+  provider: { "@type": "Organization", name: "Clevier", url: "https://clevier.ai/" },
+  areaServed: "ES",
+  serviceType: t.offer.dev.chips.join(", "),
+  description: t.meta.description,
+};
+
+// Antispam opcional: solo se carga si hay clave de Cloudflare Turnstile (PUBLIC_TURNSTILE_SITE_KEY).
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY as string | undefined;
+
 const sections = ["#casos", "#metodo", "#oferta", "#preguntas"].map((href, i) => ({ href, label: t.nav.sections[i] }));
 
 // Frases de cartel: se "escriben" con el scroll, palabra a palabra.
@@ -50,13 +69,33 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
   path={labPaths[lang]}
   index
   brandFonts
+  preloadImages={["/home/img/portada.webp"]}
+  jsonLd={[faqLd, serviceLd]}
 >
   <script is:inline>
     document.documentElement.classList.add("js");
   </script>
+  {
+    lang === "es" && (
+      <script is:inline>
+        /* Si eligió otro idioma con el selector, la raíz lo respeta antes de pintar (sin cookie). */
+        try {
+          var l = localStorage.getItem("clv-lang");
+          if (l && l !== "es" && location.pathname === "/" && !location.search) location.replace("/" + l);
+        } catch (e) {}
+      </script>
+    )
+  }
 
   <div class="site site--claro" id="top">
-    <LabNav sections={sections} home={labPaths[lang]} labels={t.nav} />
+    <LabNav
+      sections={sections}
+      home={labPaths[lang]}
+      labels={t.nav}
+      lang={lang}
+      langLabel={t.foot.langLabel}
+      langs={langLinks("home").map((l) => ({ lang: l.lang, href: l.href, name: langNames[l.lang] }))}
+    />
     <LabHero copy={t.hero} />
 
     <main class="story" data-story>
@@ -193,6 +232,11 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
                 maxlength="5000"
                 placeholder={t.contact.form.placeholder}></textarea>
             </label>
+            {
+              turnstileKey && (
+                <div class="cf-turnstile" data-sitekey={turnstileKey} data-language={lang} data-theme="dark"></div>
+              )
+            }
             <input class="form__trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <input type="hidden" name="lang" value={lang} />
             <div class="form__foot">
@@ -252,7 +296,7 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
     max-width: 17ch;
     font: 600 var(--fs-h2) / 1.08 var(--display);
     font-variation-settings: var(--vars-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.018em;
     text-wrap: balance;
   }
 
@@ -262,7 +306,7 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
     font-size: var(--fs-poster);
     line-height: 1;
     font-variation-settings: var(--vars-poster);
-    letter-spacing: -0.035em;
+    letter-spacing: -0.025em;
   }
 
   .split__head > p:not([class]),
@@ -929,9 +973,40 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
   }
 </style>
 
+{turnstileKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />}
+
 <script>
+  // Analítica opcional (Plausible, sin cookies): solo si hay dominio configurado y la persona ha aceptado.
+  const domain = import.meta.env.PUBLIC_PLAUSIBLE_DOMAIN as string | undefined;
+  if (domain) {
+    let loaded = false;
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      const s = document.createElement("script");
+      s.defer = true;
+      s.dataset.domain = domain;
+      s.src = "https://plausible.io/js/script.js";
+      document.head.append(s);
+    };
+    try {
+      if (localStorage.getItem("clv-consent") === "accepted") load();
+    } catch {
+      /* sin almacenamiento */
+    }
+    addEventListener("clv:consent", (e) => (e as CustomEvent).detail === "accepted" && load());
+  }
+
   // Efectos de la home (hilos del Método, telas de luz, marca del pie, vídeos y paralaje de fotos).
   import "./efectos";
+
+  // Las tarjetas de "Qué podemos crear" llevan al formulario con el tema ya escrito.
+  document.querySelectorAll<HTMLElement>("[data-topic]").forEach((el) =>
+    el.addEventListener("click", () => {
+      const msg = document.querySelector<HTMLTextAreaElement>("[data-form] textarea[name=message]");
+      if (msg && !msg.value.trim()) msg.value = `${el.dataset.topic}: `;
+    }),
+  );
 
   // Formulario.
   const form = document.querySelector<HTMLFormElement>("[data-form]");
@@ -950,6 +1025,7 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
         const res = await fetch(form.action, { method: "POST", body: new FormData(form) });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
+        (window as unknown as { plausible?: (e: string) => void }).plausible?.("Formulario enviado");
         form.classList.add("is-sent");
         form.querySelector<HTMLElement>("[data-done]")?.focus();
       } catch {

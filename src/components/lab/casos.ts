@@ -14,13 +14,25 @@ if (root) {
   /* Pestañas: cada una enseña un problema y su solución */
   const tabs = $$<HTMLButtonElement>(".casos__tabs button", root);
   const casos = $$(".caso", root);
-  tabs.forEach((b, i) =>
-    b.addEventListener("click", () => {
-      tabs.forEach((x, j) => x.setAttribute("aria-pressed", String(j === i)));
-      casos.forEach((x, j) => x.classList.toggle("is-on", j === i));
-      b.scrollIntoView({ block: "nearest", inline: "center" });
-    }),
-  );
+  const abre = (i: number, foco = false) => {
+    tabs.forEach((x, j) => {
+      x.setAttribute("aria-selected", String(j === i));
+      x.tabIndex = j === i ? 0 : -1;
+    });
+    casos.forEach((x, j) => x.classList.toggle("is-on", j === i));
+    tabs[i].scrollIntoView({ block: "nearest", inline: "center" });
+    if (foco) tabs[i].focus();
+  };
+  tabs.forEach((b, i) => {
+    b.addEventListener("click", () => abre(i));
+    // Patrón WAI-ARIA de pestañas: flechas, Inicio y Fin
+    b.addEventListener("keydown", (e) => {
+      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (k === undefined) return;
+      e.preventDefault();
+      abre((k + tabs.length) % tabs.length, true);
+    });
+  });
 
   /* 1. ERP: pedir lo que falta */
   const erp = $("[data-erp]");

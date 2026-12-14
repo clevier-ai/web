@@ -1,0 +1,8 @@
+/* Tipografías de marca. Se importan desde aquí (no con await import en el layout) para que Vite
+   saque los .woff2 a /_astro del cliente; antes iban a dist/server y en producción daban 404. */
+@import "@fontsource-variable/fraunces/full.css";
+@import "@fontsource/figtree/400.css";
+@import "@fontsource/figtree/500.css";
+@import "@fontsource/figtree/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";

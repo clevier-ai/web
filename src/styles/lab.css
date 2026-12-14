@@ -348,3 +348,18 @@ html .site.site--claro {
   width: 100%;
   height: 100%;
 }
+
+/* ── Tipografía: Fraunces con el tracking cerrado junta las palabras; un poco de aire entre ellas ── */
+.site :is(h1, h2, h3, summary) {
+  word-spacing: 0.07em;
+  hanging-punctuation: first;
+}
+
+.site :is(h1, h2) {
+  font-optical-sizing: auto;
+}
+
+/* Cifras de interfaz alineadas */
+.site :is(.ui, .ui__kpi b, .pasos h3 span) {
+  font-variant-numeric: tabular-nums lining-nums;
+}

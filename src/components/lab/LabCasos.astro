@@ -34,10 +34,17 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 ---
 
 <div class="casos" data-casos data-demo={JSON.stringify(demo)}>
-  <div class="casos__tabs" role="group" aria-label={copy.tabsLabel}>
+  <div class="casos__tabs" role="tablist" aria-label={copy.tabsLabel}>
     {
       copy.items.map((c, i) => (
-        <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-controls={`caso-${i}`}>
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${i}`}
+          aria-selected={i === 0 ? "true" : "false"}
+          tabindex={i === 0 ? 0 : -1}
+          aria-controls={`caso-${i}`}
+        >
           {c.title}
         </button>
       ))
@@ -47,7 +54,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
   <div class="escena">
     {
       copy.items.map((c, i) => (
-        <article class={i === 0 ? "caso is-on" : "caso"}>
+        <article class={i === 0 ? "caso is-on" : "caso"} id={`caso-${i}`} role="tabpanel" aria-labelledby={`tab-${i}`}>
           <video
             class="foto"
             data-video
@@ -66,7 +73,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
           </div>
 
           {i === 0 && (
-            <div class="ui" id="caso-0" data-erp>
+            <div class="ui" data-erp>
               <div class="ui__bar">
                 <span>{demo.erp.bar}</span>
                 <small>{demo.note}</small>
@@ -105,7 +112,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
           )}
 
           {i === 1 && (
-            <div class="ui" id="caso-1" data-pedidos>
+            <div class="ui" data-pedidos>
               <div class="ui__bar">
                 <span>{demo.orders.bar}</span>
                 <small>{demo.note}</small>
@@ -141,7 +148,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
           )}
 
           {i === 2 && (
-            <div class="ui" id="caso-2" data-crm data-first={first}>
+            <div class="ui" data-crm data-first={first}>
               <div class="ui__bar">
                 <span>{demo.crm.bar}</span>
                 <small>{demo.note}</small>
@@ -217,7 +224,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
     outline-offset: -2px;
   }
 
-  .casos__tabs button[aria-pressed="true"] {
+  .casos__tabs button[aria-selected="true"] {
     background: #fff;
     color: #14171d;
     box-shadow: 0 1px 4px #14171d26;
@@ -261,7 +268,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
     margin: 0.5rem 0 0;
     color: #fff;
     font: 600 clamp(2rem, 1.4rem + 2.4vw, 3.3rem) / 1.04 var(--display);
-    letter-spacing: -0.03em;
+    letter-spacing: -0.022em;
     text-wrap: balance;
   }
 

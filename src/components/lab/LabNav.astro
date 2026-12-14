@@ -4,6 +4,10 @@ interface Props {
   home?: string;
   cta?: string;
   labels?: { menu: string; close: string; cta: string; contact: string; home: string; skip?: string; navAria?: string };
+  /** Idiomas para el selector (si se omite, no se muestra). */
+  langs?: { lang: string; href: string; name: string }[];
+  lang?: string;
+  langLabel?: string;
 }
 
 const {
@@ -11,6 +15,9 @@ const {
   home = "/lab",
   cta = "#contacto",
   labels = { menu: "Menú", close: "Cerrar", cta: "Hablemos", contact: "Contacto", home: "Clevier, inicio" },
+  langs = [],
+  lang = "es",
+  langLabel = "Idioma",
 } = Astro.props;
 ---
 
@@ -24,6 +31,32 @@ const {
     <nav class="nav__links" aria-label={labels.navAria ?? "Secciones"}>
       {sections.map((s) => <a class="link" href={s.href} data-nav-link>{s.label}</a>)}
     </nav>
+    {
+      langs.length > 0 && (
+        <details class="langsel" data-langsel>
+          <summary aria-label={langLabel}>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" />
+              <path d="M3 12h18M12 3c2.6 2.5 4 5.6 4 9s-1.4 6.5-4 9c-2.6-2.5-4-5.6-4-9s1.4-6.5 4-9Z" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+            <span>{lang.toUpperCase()}</span>
+            <svg class="langsel__chev" width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <path d="m2 3.5 3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <ul class="langsel__list">
+            {langs.map((l) => (
+              <li>
+                <a href={l.href} hreflang={l.lang} lang={l.lang} data-lang={l.lang} aria-current={l.lang === lang ? "true" : undefined}>
+                  <span>{l.name}</span>
+                  <small>{l.lang.toUpperCase()}</small>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )
+    }
     <details class="menu" data-menu>
       <summary>
         <span class="menu__open">{labels.menu}</span>
@@ -47,7 +80,9 @@ const {
     inset: 0 0 auto;
     z-index: 50;
     border-bottom: 1px solid transparent;
-    transition: border-color 240ms var(--ease-ui);
+    transition:
+      border-color 240ms var(--ease-ui),
+      transform 320ms var(--ease);
     animation: lab-rise 600ms var(--ease) both;
   }
 
@@ -59,6 +94,10 @@ const {
     background: var(--void);
     opacity: 0;
     transition: opacity 240ms var(--ease-ui);
+  }
+
+  .nav.is-hidden:not(:has(.menu[open])):not(:has(.langsel[open])):not(:focus-within) {
+    transform: translateY(-101%);
   }
 
   .nav.is-scrolled,
@@ -108,6 +147,92 @@ const {
   .nav__links a.is-current::after {
     transform: scaleX(1);
     transform-origin: left;
+  }
+
+  /* Selector de idioma: globo + código; lista con el nombre completo */
+  .langsel {
+    position: relative;
+  }
+
+  .langsel summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 40px;
+    padding: 0 0.7rem;
+    border-radius: 999px;
+    color: var(--ink);
+    font: 600 var(--fs-xs) / 1 var(--font);
+    letter-spacing: 0.04em;
+    list-style: none;
+    cursor: pointer;
+    transition: background-color 160ms var(--ease-ui);
+  }
+
+  .langsel summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .langsel summary:hover,
+  .langsel[open] summary {
+    background: var(--line);
+  }
+
+  .langsel__chev {
+    transition: transform 200ms var(--ease);
+  }
+
+  .langsel[open] .langsel__chev {
+    transform: rotate(180deg);
+  }
+
+  .langsel__list {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    min-width: 12rem;
+    padding: 0.4rem;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: var(--void);
+    box-shadow: 0 20px 50px -20px #02061666;
+    animation: lab-drop 180ms var(--ease) both;
+  }
+
+  .langsel__list a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: 9px;
+    color: var(--ink);
+    font: 500 var(--fs-sm) / 1.2 var(--font);
+    text-decoration: none;
+  }
+
+  .langsel__list a:hover {
+    background: var(--line);
+  }
+
+  .langsel__list a[aria-current] {
+    font-weight: 600;
+  }
+
+  .langsel__list a[aria-current]::after {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: -0.4rem;
+    border-radius: 50%;
+    background: var(--cta);
+    order: 1;
+  }
+
+  .langsel__list small {
+    color: var(--mute);
+    font: 500 0.7rem / 1 var(--mono);
+    letter-spacing: 0.06em;
   }
 
   .menu summary {
@@ -241,9 +366,16 @@ const {
 
     // Estado de la barra + sección actual: un solo rAF por frame de scroll.
     let queued = false;
+    let last = scrollY;
     const sync = () => {
       queued = false;
       nav.classList.toggle("is-scrolled", scrollY > 24);
+      // Se esconde al bajar (para dejar sitio al contenido) y vuelve al subir.
+      const dy = scrollY - last;
+      if (Math.abs(dy) > 6) {
+        nav.classList.toggle("is-hidden", dy > 0 && scrollY > 480);
+        last = scrollY;
+      }
 
       // Sección actual: la última cuyo inicio ya pasó el 40% de la pantalla.
       let current = "";
@@ -273,6 +405,31 @@ const {
     });
     document.addEventListener("click", (e) => {
       if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+    });
+  }
+</script>
+
+<script>
+  // Selector de idioma: se cierra al elegir/fuera/Escape y recuerda la elección (localStorage, sin cookie).
+  const sel = document.querySelector<HTMLDetailsElement>("[data-langsel]");
+  if (sel) {
+    sel.querySelectorAll<HTMLAnchorElement>("a[data-lang]").forEach((a) =>
+      a.addEventListener("click", () => {
+        try {
+          localStorage.setItem("clv-lang", a.dataset.lang ?? "");
+        } catch {
+          /* sin almacenamiento: no se recuerda */
+        }
+      }),
+    );
+    document.addEventListener("click", (e) => {
+      if (sel.open && !sel.contains(e.target as Node)) sel.open = false;
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && sel.open) {
+        sel.open = false;
+        sel.querySelector("summary")?.focus();
+      }
     });
   }
 </script>

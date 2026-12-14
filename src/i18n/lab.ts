@@ -89,7 +89,12 @@ export type LabCopy = {
     factsLabel: string;
     facts: [Pair, Pair, Pair];
   };
-  create: { title: string; items: [{ name: string; line: string }, { name: string; line: string }, { name: string; line: string }, { name: string; line: string }] };
+  create: {
+    title: string;
+    items: [{ name: string; line: string }, { name: string; line: string }, { name: string; line: string }, { name: string; line: string }];
+    /** Textos de las maquetas animadas de cada tarjeta (ilustrativos). */
+    mock: { erp: [string, string, string]; chat: { q: string; a: string }; flow: [string, string, string]; nodes: [string, string, string]; hub: string };
+  };
   cases: {
     title: [string, string];
     lede: string;
@@ -188,6 +193,13 @@ export const labCopy: Record<Lang, LabCopy> = {
         { name: "Automatizaciones", line: "Correos, pedidos e informes que avanzan solos." },
         { name: "Integraciones", line: "Conectamos tu correo, tus hojas y tu ERP." },
       ],
+      mock: {
+        erp: ["Pedidos", "Stock", "Facturas"],
+        chat: { q: "¿Cuál es el plazo de entrega del modelo A?", a: "3 días laborables. Hay 140 unidades en stock." },
+        flow: ["Correo", "Pedido", "ERP"],
+        nodes: ["Correo", "Hojas", "ERP"],
+        hub: "Tu empresa",
+      },
     },
     cases: {
       title: ["Tú traes el problema.", "Nosotros, la solución."],
@@ -399,6 +411,13 @@ export const labCopy: Record<Lang, LabCopy> = {
         { name: "Automatitzacions", line: "Correus, comandes i informes que avancen sols." },
         { name: "Integracions", line: "Connectem el teu correu, els teus fulls i el teu ERP." },
       ],
+      mock: {
+        erp: ["Comandes", "Estoc", "Factures"],
+        chat: { q: "Quin és el termini d'entrega del model A?", a: "3 dies laborables. N'hi ha 140 unitats en estoc." },
+        flow: ["Correu", "Comanda", "ERP"],
+        nodes: ["Correu", "Fulls", "ERP"],
+        hub: "La teva empresa",
+      },
     },
     cases: {
       title: ["Tu portes el problema.", "Nosaltres, la solució."],
@@ -610,6 +629,13 @@ export const labCopy: Record<Lang, LabCopy> = {
         { name: "Automations", line: "Emails, orders and reports that move on their own." },
         { name: "Integrations", line: "We connect your email, your spreadsheets and your ERP." },
       ],
+      mock: {
+        erp: ["Orders", "Stock", "Invoices"],
+        chat: { q: "What is the delivery time for model A?", a: "3 working days. There are 140 units in stock." },
+        flow: ["Email", "Order", "ERP"],
+        nodes: ["Email", "Sheets", "ERP"],
+        hub: "Your company",
+      },
     },
     cases: {
       title: ["You bring the problem.", "We bring the solution."],

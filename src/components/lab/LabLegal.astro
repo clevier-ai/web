@@ -6,7 +6,7 @@ import LabNav from "./LabNav.astro";
 import LabFooter from "./LabFooter.astro";
 import LabConsent from "./LabConsent.astro";
 import Rich from "../Rich.astro";
-import { labCopy, labPaths, langLinks } from "../../i18n/lab";
+import { labCopy, labPaths, langLinks, langNames } from "../../i18n/lab";
 import { copy, langs, routes, type Lang, type LegalId } from "../../i18n/ui";
 import "../../styles/lab.css";
 
@@ -49,7 +49,15 @@ const sections = ["#casos", "#metodo", "#oferta", "#preguntas"].map((h, i) => ({
     <div class="fx fx--scan" aria-hidden="true"></div>
     <div class="fx fx--grain" aria-hidden="true"></div>
 
-    <LabNav sections={sections} home={home} cta={`${home}#contacto`} labels={t.nav} />
+    <LabNav
+      sections={sections}
+      home={home}
+      cta={`${home}#contacto`}
+      labels={t.nav}
+      lang={lang}
+      langLabel={t.foot.langLabel}
+      langs={langLinks(kind).map((l) => ({ lang: l.lang, href: l.href, name: langNames[l.lang] }))}
+    />
 
     <main class="legal" id="contenido" tabindex="-1">
       <header class="legal__head">

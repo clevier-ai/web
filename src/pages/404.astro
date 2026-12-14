@@ -6,7 +6,7 @@ import LabLayout from "../layouts/LabLayout.astro";
 import LabNav from "../components/lab/LabNav.astro";
 import LabConsent from "../components/lab/LabConsent.astro";
 import { untangle, smooth } from "../components/lab/untangle";
-import { labCopy, labPaths } from "../i18n/lab";
+import { labCopy, labPaths, langLinks, langNames } from "../i18n/lab";
 import { copy, type Lang } from "../i18n/ui";
 import "../styles/lab.css";
 
@@ -60,7 +60,15 @@ const lost = {
     <div class="fx fx--scan" aria-hidden="true"></div>
     <div class="fx fx--grain" aria-hidden="true"></div>
 
-    <LabNav sections={sections} home={home} cta={`${home}#contacto`} labels={t.nav} />
+    <LabNav
+      sections={sections}
+      home={home}
+      cta={`${home}#contacto`}
+      labels={t.nav}
+      lang={lang}
+      langLabel={t.foot.langLabel}
+      langs={langLinks("home").map((l) => ({ lang: l.lang, href: l.href, name: langNames[l.lang] }))}
+    />
 
     <main class="lost" id="contenido" tabindex="-1">
       <div class="wrap lost__in">
