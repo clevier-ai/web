@@ -3,7 +3,6 @@
 
 .site {
   --void: #0b1120;
-  --surface: #121a2b;
   --ink: #eef2ff;
   --ink-2: rgba(238, 242, 255, 0.8);
   --mute: #adb5c6;
@@ -18,19 +17,20 @@
   --teal: #3ddea8;
   --error: #ff8a95;
 
-  --display: "Fraunces Variable", "Fraunces", Georgia, serif;
-  --font: "Figtree", system-ui, sans-serif;
+  --display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font: "Geist Variable", "Geist", system-ui, sans-serif;
+  --brand: "Fraunces Variable", "Fraunces", Georgia, serif;
   --mono: "JetBrains Mono", ui-monospace, monospace;
-  --vars-poster: "SOFT" 50, "opsz" 144, "wght" 600;
-  --vars-display: "SOFT" 40, "opsz" 72, "wght" 600;
-  --vars-heading: "SOFT" 30, "opsz" 30, "wght" 600;
+  --vars-poster: normal;
+  --vars-display: normal;
+  --vars-heading: normal;
 
   --fs-xs: 0.8125rem;
   --fs-sm: 0.9375rem;
   --fs-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-  --fs-h3: clamp(1.2rem, 1.1rem + 0.4vw, 1.4rem);
-  --fs-h2: clamp(1.75rem, 1.35rem + 1.3vw, 2.35rem);
-  --fs-poster: clamp(2.35rem, 1.2rem + 4.2vw, 4.75rem);
+  --fs-h3: clamp(1.35rem, 1.2rem + 0.5vw, 1.6rem);
+  --fs-h2: clamp(2.1rem, 1.5rem + 1.8vw, 2.9rem);
+  --fs-poster: clamp(2.7rem, 1.3rem + 4.8vw, 5.4rem);
 
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --nav-h: 64px;
@@ -85,7 +85,7 @@
 }
 
 .site .lockup span {
-  font-family: var(--display);
+  font-family: var(--brand);
   font-weight: 700;
   font-variation-settings: "SOFT" 35, "opsz" 28, "wght" 700;
   letter-spacing: -0.03em;
@@ -238,7 +238,6 @@
    El selector lleva "html" delante para ganar a los estilos de cada componente sin depender del orden. */
 html .site.site--claro {
   --void: #fbfbfd;
-  --surface: #f1f3f7;
   --ink: #14171d;
   --ink-2: #14171dd1;
   --mute: #545b66;
@@ -349,10 +348,14 @@ html .site.site--claro {
   height: 100%;
 }
 
-/* ── Tipografía: Fraunces con el tracking cerrado junta las palabras; un poco de aire entre ellas ── */
+/* ── Tipografía: Instrument Serif (titulares) + Geist (texto); un poco de aire entre palabras ── */
 .site :is(h1, h2, h3, summary) {
   word-spacing: 0.07em;
   hanging-punctuation: first;
+}
+
+.site {
+  font-synthesis: none;
 }
 
 .site :is(h1, h2) {

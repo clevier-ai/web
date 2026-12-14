@@ -266,7 +266,7 @@ export const labCopy: Record<Lang, LabCopy> = {
       lede: "Cuatro pasos. Sabes el precio antes de que creemos nada.",
       takes: "Te llevas",
       steps: [
-        { t: "El problema", d: "Nos cuentas qué no funciona. Con tus palabras, sin tecnicismos.", r: "Un sí o un no, claro" },
+        { t: "El problema", d: "Nos cuentas qué no funciona. Con tus palabras, sin tecnicismos.", r: "Un sí o un no, con claridad" },
         { t: "El precio", d: "Lo cerramos antes de empezar. Sin bolsa de horas.", r: "Un precio cerrado" },
         { t: "La prueba", d: "La ves funcionar con un caso tuyo. En semanas, no en trimestres.", r: "Una primera versión para probar" },
         { t: "La implantación", d: "La ponemos en marcha y adaptamos tus procesos y tu organización.", r: "La plataforma y todo el código" },
@@ -304,7 +304,7 @@ export const labCopy: Record<Lang, LabCopy> = {
       items: [
         {
           q: "¿Cuánto cuesta?",
-          a: "Te damos un precio cerrado antes de empezar, por lo que hay que crear y no por las horas. Si algo cambia, lo acordamos contigo antes de seguir.",
+          a: "Te damos un precio cerrado antes de empezar, por el alcance de lo que hay que crear y no por las horas. Si algo cambia, lo acordamos contigo antes de seguir.",
         },
         {
           q: "¿Cuánto se tarda?",
@@ -391,7 +391,7 @@ export const labCopy: Record<Lang, LabCopy> = {
       title: "Creem solucions tecnològiques a\u00a0mida amb\u00a0IA.",
       lead: "Tu ens expliques el problema i nosaltres creem la solució i la implantem a la teva empresa.",
       leadStrong: "La plataforma i el codi són 100\u00a0% teus.",
-      cta: "Mira com treballem",
+      cta: "Descobreix com treballem",
       ctaAlt: "Explica'ns el teu problema",
       morfAlt: "Un fil embolicat es converteix, amb l'ajuda de la IA, en una eina a mida",
       stagesLabel: "Etapes",
@@ -502,7 +502,7 @@ export const labCopy: Record<Lang, LabCopy> = {
       },
       impl: {
         title: "Implantació",
-        line: "L'eina sola no n'hi ha prou. T'ajudem que la teva empresa funcioni amb ella.",
+        line: "Amb l'eina sola no n'hi ha prou. T'ajudem a fer que la teva empresa funcioni amb ella.",
         items: [
           { t: "Posada en marxa", d: "Instal·lem la solució i l'arrenquem amb el teu equip." },
           { t: "Processos", d: "Adaptem la teva manera de treballar per treure-li partit." },
@@ -518,18 +518,18 @@ export const labCopy: Record<Lang, LabCopy> = {
     },
     faq: {
       title: "El que ens pregunten abans de començar.",
-      lede: "No hi és la teva? Escriu-nos i et responem tal qual.",
+      lede: "No hi és la teva? Escriu-nos i et responem sense embuts.",
       items: [
         {
           q: "Quant costa?",
-          a: "Et donem un preu tancat abans de començar, per allò que cal crear i no per les hores. Si alguna cosa canvia, ho acordem amb tu abans de continuar.",
+          a: "Et donem un preu tancat abans de començar, pel que cal crear, no per les hores. Si alguna cosa canvia, ho acordem amb tu abans de continuar.",
         },
         {
-          q: "Quant es triga?",
+          q: "Quant de temps es tarda?",
           a: "Setmanes, no trimestres. Ho proves amb un cas real i corregim el que no encaixi.",
         },
         {
-          q: "Haig de canviar d'eines?",
+          q: "He de canviar d'eines?",
           a: "Només si et convé. Podem treballar sobre el que ja fas servir o crear-te una eina nova.",
         },
         {
@@ -703,7 +703,7 @@ export const labCopy: Record<Lang, LabCopy> = {
       takes: "You get",
       steps: [
         { t: "The problem", d: "You tell us what isn't working. In your own words, no jargon.", r: "A clear yes or no" },
-        { t: "The price", d: "We fix it before we start. No bank of hours.", r: "A fixed price" },
+        { t: "The price", d: "We fix it before we start. No hourly billing.", r: "A fixed price" },
         { t: "The trial", d: "You see it working with a case of yours. In weeks, not quarters.", r: "A first version to try" },
         { t: "The rollout", d: "We put it to work and adapt your processes and your organisation.", r: "The platform and all the code" },
       ],
@@ -736,7 +736,7 @@ export const labCopy: Record<Lang, LabCopy> = {
     },
     faq: {
       title: "What people ask before starting.",
-      lede: "Yours isn't here? Write to us and we'll answer it straight.",
+      lede: "Yours isn't here? Write to us and we'll give you a straight answer.",
       items: [
         {
           q: "How much does it cost?",
@@ -752,7 +752,7 @@ export const labCopy: Record<Lang, LabCopy> = {
         },
         {
           q: "What do you need to get started?",
-          a: "For you to tell us the problem. No dossier, and no need to gather the whole team for the first call.",
+          a: "Just tell us the problem. No dossier, and no need to gather the whole team for the first call.",
         },
         {
           q: "What happens to our data?",
@@ -779,7 +779,7 @@ export const labCopy: Record<Lang, LabCopy> = {
         placeholder: "What's happening, who it affects and which tools you use.",
         send: "Send",
         sending: "Sending…",
-        error: "It could not be sent. Write to us at hola@clevier.ai.",
+        error: "We couldn't send your message. Please write to us at hola@clevier.ai.",
         legal: "We use your details to reply and, if it fits, prepare a proposal.",
         privacy: "Privacy policy",
       },

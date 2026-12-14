@@ -68,6 +68,16 @@ const { text, accept, reject, title, more, moreHref } = Astro.props;
     display: none;
   }
 
+  /* Escritorio: arriba a la derecha, para no tapar el titular ni los botones de la portada */
+  @media (min-width: 880px) {
+    .cc {
+      top: 5.25rem;
+      right: max(1.5rem, env(safe-area-inset-right));
+      bottom: auto;
+      left: auto;
+    }
+  }
+
   .cc.is-leaving {
     animation: cc-out 220ms var(--ease-ui) both;
   }
@@ -89,7 +99,7 @@ const { text, accept, reject, title, more, moreHref } = Astro.props;
   }
 
   .cc__title {
-    font: 600 1.05rem/1 var(--display);
+    font: 400 1.2rem/1 var(--display);
     font-variation-settings: var(--vars-heading);
     letter-spacing: -0.01em;
   }

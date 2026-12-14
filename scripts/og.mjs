@@ -43,7 +43,8 @@ const logoUri = "data:image/svg+xml;base64," + Buffer.from(logo).toString("base6
 
 const html = ([h, sub]) => `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:F;src:url(${font("@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2")});font-weight:100 900}
-@font-face{font-family:G;src:url(${font("@fontsource/figtree/files/figtree-latin-400-normal.woff2")})}
+@font-face{font-family:G;src:url(${font("@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")});font-weight:100 900}
+@font-face{font-family:S;src:url(${font("@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2")})}
 @font-face{font-family:M;src:url(${font("@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2")})}
 *{box-sizing:border-box;margin:0}
 body{width:1200px;height:630px;position:relative;overflow:hidden;background:#0b1120;color:#eef2ff;font-family:G}
@@ -52,8 +53,8 @@ body{width:1200px;height:630px;position:relative;overflow:hidden;background:#0b1
 .lock{display:flex;align-items:flex-end;font:700 50px/1 F;font-variation-settings:"SOFT" 35,"opsz" 28,"wght" 700;letter-spacing:-.03em}
 .lock img{height:1.15em;filter:brightness(0) invert(1);margin-right:-.09em}
 .url{font:400 20px M;color:#adb5c6;letter-spacing:.04em}
-h1{position:absolute;left:80px;top:176px;width:1040px;text-wrap:balance;font:600 68px/1.06 F;font-variation-settings:"SOFT" 40,"opsz" 72,"wght" 600;letter-spacing:-.02em;word-spacing:.07em}
-p{position:absolute;left:80px;top:392px;font-size:26px;color:#b9c1d3}
+h1{position:absolute;left:80px;top:160px;width:1040px;text-wrap:balance;font:400 80px/1.02 S;letter-spacing:-.012em;word-spacing:.07em}
+p{position:absolute;left:80px;top:396px;font-size:26px;color:#b9c1d3}
 svg{position:absolute;left:80px;bottom:56px;width:1040px;height:140px}
 </style><div class="bg"></div>
 <div class="top"><div class="lock"><img src="${logoUri}"><span>evier</span></div><span class="url">clevier.ai</span></div>

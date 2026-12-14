@@ -10,7 +10,7 @@ import LabOferta from "./LabOferta.astro";
 import LabIconos from "./LabIconos.astro";
 import LabConsent from "./LabConsent.astro";
 import LabFooter from "./LabFooter.astro";
-import { labCopy, labPaths, langLinks, langNames } from "../../i18n/lab";
+import { labCopy, labPaths, langLinks } from "../../i18n/lab";
 import { copy as siteCopy, langs, type Lang } from "../../i18n/ui";
 import "../../styles/lab.css";
 
@@ -92,9 +92,6 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
       sections={sections}
       home={labPaths[lang]}
       labels={t.nav}
-      lang={lang}
-      langLabel={t.foot.langLabel}
-      langs={langLinks("home").map((l) => ({ lang: l.lang, href: l.href, name: langNames[l.lang] }))}
     />
     <LabHero copy={t.hero} />
 
@@ -294,9 +291,9 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
   .sec h2,
   .contact h2 {
     max-width: 17ch;
-    font: 600 var(--fs-h2) / 1.08 var(--display);
+    font: 400 var(--fs-h2) / 1.08 var(--display);
     font-variation-settings: var(--vars-display);
-    letter-spacing: -0.018em;
+    letter-spacing: -0.012em;
     text-wrap: balance;
   }
 
@@ -306,7 +303,7 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
     font-size: var(--fs-poster);
     line-height: 1;
     font-variation-settings: var(--vars-poster);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.012em;
   }
 
   .split__head > p:not([class]),
@@ -319,9 +316,9 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
   }
 
   h3 {
-    font: 600 var(--fs-h3) / 1.2 var(--display);
+    font: 400 var(--fs-h3) / 1.2 var(--display);
     font-variation-settings: var(--vars-heading);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.012em;
   }
 
   .wrap {
@@ -443,8 +440,8 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
     align-items: baseline;
     gap: 0.55rem;
     margin: 0.6rem 0 0;
-    font: 600 1.45rem / 1.2 var(--display);
-    letter-spacing: -0.02em;
+    font: 400 1.7rem / 1.2 var(--display);
+    letter-spacing: -0.012em;
   }
 
   .pasos h3 span {
@@ -495,9 +492,9 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
     min-height: 64px;
     padding-block: 1.1rem;
     color: var(--ink);
-    font: 600 var(--fs-h3) / 1.25 var(--display);
+    font: 400 var(--fs-h3) / 1.25 var(--display);
     font-variation-settings: var(--vars-heading);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.012em;
     list-style: none;
     cursor: pointer;
   }
@@ -1025,6 +1022,7 @@ const footer = { lang, sections, contactHref: "#contacto", langLinks: langLinks(
         const res = await fetch(form.action, { method: "POST", body: new FormData(form) });
         if (!res.ok) throw new Error(String(res.status));
         form.reset();
+        (window as unknown as { turnstile?: { reset?: () => void } }).turnstile?.reset?.();
         (window as unknown as { plausible?: (e: string) => void }).plausible?.("Formulario enviado");
         form.classList.add("is-sent");
         form.querySelector<HTMLElement>("[data-done]")?.focus();

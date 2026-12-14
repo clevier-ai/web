@@ -31,8 +31,11 @@ for (const [lang, url] of [["es", "/?lang=es"], ["ca", "/ca"], ["en", "/en"]]) {
   await p.click("[data-topic] >> nth=0");
   ok((await p.inputValue("textarea[name=message]")).length > 3, "tarjeta → formulario con el tema escrito");
 
-  await p.click("[data-langsel] summary");
-  ok((await p.locator("[data-langsel] a").count()) === 3, "selector de idioma con 3 opciones");
+  ok((await p.locator(".foot__lang a[hreflang]").count()) === 3, "selector de idioma (pie): 3 enlaces");
+  await p.context().grantPermissions(["clipboard-read", "clipboard-write"]).catch(() => {});
+  await p.click("[data-copy]");
+  await p.waitForTimeout(300);
+  ok((await p.locator(".foot__copy.is-done").count()) === 1, "copiar correo: estado is-done");
   ok(errs.length === 0, "sin errores de JS" + (errs.length ? ": " + errs.join(" | ") : ""));
   await p.close();
 }

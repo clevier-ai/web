@@ -295,11 +295,11 @@ export const copy = {
       notice: notice("es", {
         title: "Aviso legal — Clevier",
         description: "Titular, contacto y condiciones de uso de clevier.ai.",
-        updated: "Noviembre 2026",
+        updated: "Diciembre 2026",
         heads: ["Titular", "Qué es esta web", "Propiedad intelectual", "Responsabilidad", "Ley aplicable"],
         rows: ["Titular", "Correo", "Web"],
         activity:
-          "Presenta a Clevier. Implantamos tecnología e IA en pymes: la ponemos en marcha y el equipo la usa. No hay tienda ni contratación automática.",
+          "Esta web presenta los servicios de Clevier: creamos soluciones tecnológicas a medida con IA y las implantamos en tu empresa. No hay tienda ni contratación automática.",
         ip: "Los textos, la marca, el logotipo y el símbolo son de Clevier. No los uses ni los copies sin permiso por escrito.",
         liability:
           "La información es general y puede cambiar. No es una oferta ni un compromiso de resultado. Si enlazamos con un sitio de terceros, ese sitio tiene su propio responsable.",
@@ -308,7 +308,7 @@ export const copy = {
       privacy: privacy("es", {
         title: "Privacidad — Clevier",
         description: "Qué datos trata Clevier, para qué y cómo ejercer tus derechos.",
-        updated: "Noviembre 2026",
+        updated: "Diciembre 2026",
         heads: [
           "Responsable",
           "Qué datos hay",
@@ -324,12 +324,12 @@ export const copy = {
         rows: ["Responsable", "Correo"],
         paras: [
           "Si escribes a hola@clevier.ai o usas el formulario de contacto, tratamos tu nombre, tu dirección de correo, el contenido del mensaje y los datos técnicos que añade el correo, como la hora.",
-          "No hay cuentas ni analítica.",
+          "No hay cuentas. Si aceptas el aviso de cookies, medimos las visitas de forma anónima con Plausible, sin cookies. Si activamos Cloudflare Turnstile en el formulario, este servicio comprueba que quien envía no es un robot.",
           "El alojamiento puede guardar, por seguridad, la IP, el navegador y la hora de la visita. No los usamos para identificarte ni para publicidad.",
           "Para responderte y, si encaja, preparar una propuesta. Los registros técnicos sirven para mantener el sitio en pie.",
           "Si nos pides un proyecto, la base es la relación precontractual (artículo 6.1.b del RGPD). En los registros de seguridad, el interés legítimo de proteger el sitio (artículo 6.1.f).",
           "Los correos, hasta un año desde el último mensaje si no hay un proyecto. Si hay un encargo, durante la relación y los plazos legales que correspondan. Los registros de seguridad, el tiempo que fije el proveedor de alojamiento.",
-          "No vendemos datos ni los cedemos. Acceden el proveedor de correo, el de alojamiento y el servicio que entrega los mensajes del formulario (Resend), solo para prestar el servicio.",
+          "No vendemos datos ni los cedemos para otros fines. Acceden Plausible (si aceptas la analítica), Cloudflare, el proveedor de correo, el de alojamiento y el servicio que entrega los mensajes del formulario (Resend), solo para prestar el servicio.",
           "El servicio que entrega los mensajes del formulario (Resend) puede tratar datos fuera de la UE, con las garantías contractuales que ofrezca su proveedor.",
           "Puedes pedir acceso, rectificación, supresión, oposición, limitación y portabilidad en hola@clevier.ai. Respondemos en el plazo de un mes. También puedes reclamar ante la Agencia Española de Protección de Datos: aepd.es.",
           "Esta web no se dirige a menores de 14 años.",
@@ -339,11 +339,11 @@ export const copy = {
       cookies: cookies({
         title: "Cookies — Clevier",
         description: "clevier.ai no utiliza cookies.",
-        updated: "Noviembre 2026",
+        updated: "Diciembre 2026",
         heads: ["Qué es una cookie", "Qué usamos aquí", "Idioma", "Si esto cambia", "Cómo borrarlas"],
         paras: [
           "Un pequeño archivo que un sitio guarda en el navegador. Sirve, por ejemplo, para recordar una sesión.",
-          "Ninguna. Ni propia ni de terceros. No hay analítica, publicidad ni vídeos incrustados. Solo guardamos en el navegador, sin cookie, tu respuesta al aviso de cookies y el idioma, si lo eliges con el selector.",
+          "Ninguna. Ni propia ni de terceros. No hay publicidad ni vídeos incrustados. La analítica (Plausible, sin cookies) solo se activa si la aceptas. Guardamos en el navegador, sin cookie, tu respuesta al aviso de cookies y el idioma, si lo eliges con el selector.",
           "El idioma va en la dirección (por ejemplo, clevier.ai/ca). Solo si lo eliges con el selector, guardamos esa elección en el navegador (sin cookie) para llevarte a ese idioma la próxima vez.",
           "Si algún día usamos una cookie que no sea estrictamente necesaria, actualizaremos esta página antes y, cuando la ley lo exija, pediremos permiso.",
           "Desde la configuración del navegador puedes ver y borrar las cookies de cualquier sitio.",
@@ -456,11 +456,11 @@ export const copy = {
       notice: notice("ca", {
         title: "Avís legal — Clevier",
         description: "Titular, contacte i condicions d'ús de clevier.ai.",
-        updated: "Novembre 2026",
+        updated: "Desembre 2026",
         heads: ["Titular", "Què és aquest web", "Propietat intel·lectual", "Responsabilitat", "Llei aplicable"],
         rows: ["Titular", "Correu", "Web"],
         activity:
-          "Presenta Clevier. Implantem tecnologia i IA en pimes: la posem en marxa i l'equip la fa servir. No hi ha botiga ni contractació automàtica.",
+          "Aquest web presenta els serveis de Clevier: creem solucions tecnològiques a mida amb IA i les implantem a la teva empresa. No hi ha botiga ni contractació automàtica.",
         ip: "Els textos, la marca, el logotip i el símbol són de Clevier. No els facis servir ni els copiïs sense permís per escrit.",
         liability:
           "La informació és general i pot canviar. No és una oferta ni un compromís de resultat. Si enllacem un lloc de tercers, aquell lloc té el seu responsable.",
@@ -469,7 +469,7 @@ export const copy = {
       privacy: privacy("ca", {
         title: "Privacitat — Clevier",
         description: "Quines dades tracta Clevier, per a què i com exercir els teus drets.",
-        updated: "Novembre 2026",
+        updated: "Desembre 2026",
         heads: [
           "Responsable",
           "Quines dades hi ha",
@@ -485,12 +485,12 @@ export const copy = {
         rows: ["Responsable", "Correu"],
         paras: [
           "Si escrius a hola@clevier.ai o fas servir el formulari de contacte, tractem el teu nom, la teva adreça de correu, el contingut del missatge i les dades tècniques que afegeix el correu, com l'hora.",
-          "No hi ha comptes ni analítica.",
+          "No hi ha comptes. Si acceptes l'avís de cookies, mesurem les visites de manera anònima amb Plausible, sense cookies. Si activem Cloudflare Turnstile al formulari, aquest servei comprova que qui l'envia no és un robot.",
           "L'allotjament pot guardar, per seguretat, la IP, el navegador i l'hora de la visita. No les fem servir per identificar-te ni per a publicitat.",
-          "Per respondre't i, si encaixa, preparar una proposta. Els registres tècnics serveixen per mantenir el web dret.",
+          "Per respondre't i, si encaixa, preparar una proposta. Els registres tècnics serveixen per mantenir el web en marxa.",
           "Si ens demanes un projecte, la base és la relació precontractual (article 6.1.b del RGPD). En els registres de seguretat, l'interès legítim de protegir el web (article 6.1.f).",
           "Els correus, fins a un any des de l'últim missatge si no hi ha un projecte. Si hi ha un encàrrec, durant la relació i els terminis legals que corresponguin. Els registres de seguretat, el temps que fixi el proveïdor d'allotjament.",
-          "No venem dades ni les cedim. Hi accedeixen el proveïdor de correu, el d'allotjament i el servei que lliura els missatges del formulari (Resend), només per prestar el servei.",
+          "No venem dades ni les cedim per a altres finalitats. Hi accedeixen Plausible (si acceptes l'analítica), Cloudflare, el proveïdor de correu, el d'allotjament i el servei que lliura els missatges del formulari (Resend), només per prestar el servei.",
           "El servei que lliura els missatges del formulari (Resend) pot tractar dades fora de la UE, amb les garanties contractuals que ofereixi el seu proveïdor.",
           "Pots demanar accés, rectificació, supressió, oposició, limitació i portabilitat a hola@clevier.ai. Respondrem en el termini d'un mes. També pots reclamar davant l'Agència Espanyola de Protecció de Dades: aepd.es.",
           "Aquest web no es dirigeix a menors de 14 anys.",
@@ -500,11 +500,11 @@ export const copy = {
       cookies: cookies({
         title: "Cookies — Clevier",
         description: "clevier.ai no fa servir cookies.",
-        updated: "Novembre 2026",
+        updated: "Desembre 2026",
         heads: ["Què és una cookie", "Què fem servir", "Idioma", "Si això canvia", "Com esborrar-les"],
         paras: [
           "Un fitxer petit que un web desa al navegador. Serveix, per exemple, per recordar una sessió.",
-          "Cap. Ni pròpia ni de tercers. No hi ha analítica, publicitat ni vídeos incrustats. Només desem al navegador, sense cookie, la teva resposta a l'avís de cookies i l'idioma, si el tries amb el selector.",
+          "Cap. Ni pròpia ni de tercers. No hi ha publicitat ni vídeos incrustats. L'analítica (Plausible, sense cookies) només s'activa si l'acceptes. Desem al navegador, sense cookie, la teva resposta a l'avís de cookies i l'idioma, si el tries amb el selector.",
           "L'idioma va a l'adreça (per exemple, clevier.ai/ca). Només si el tries amb el selector, desem aquesta elecció al navegador (sense cookie) per portar-te a aquest idioma la propera vegada.",
           "Si algun dia fem servir una cookie que no sigui estrictament necessària, actualitzarem aquesta pàgina abans i, quan la llei ho exigeixi, demanarem permís.",
           "Des de la configuració del navegador pots veure i esborrar les cookies de qualsevol lloc.",
@@ -618,7 +618,7 @@ export const copy = {
       notice: notice("en", {
         title: "Legal notice — Clevier",
         description: "Owner, contact and terms of use of clevier.ai.",
-        updated: "November 2026",
+        updated: "December 2026",
         heads: ["Owner", "What this website is", "Intellectual property", "Liability", "Governing law"],
         rows: ["Owner", "Email", "Website"],
         activity:
@@ -631,7 +631,7 @@ export const copy = {
       privacy: privacy("en", {
         title: "Privacy — Clevier",
         description: "What data Clevier processes, why, and how to exercise your rights.",
-        updated: "November 2026",
+        updated: "December 2026",
         heads: [
           "Controller",
           "What data there is",
@@ -647,12 +647,12 @@ export const copy = {
         rows: ["Controller", "Email"],
         paras: [
           "If you write to hola@clevier.ai or use the contact form, we process your name, your email address, the content of the message and the technical data the email adds, such as the time.",
-          "There are no accounts or analytics.",
+          "There are no accounts. If you accept the cookie notice, we measure visits anonymously with Plausible, without cookies. If we enable Cloudflare Turnstile on the form, it checks that the sender is not a bot.",
           "For security, hosting may store the IP address, browser and time of the visit. We do not use them to identify you or for advertising.",
           "To reply to you and, if it fits, prepare a proposal. Technical logs are used to keep the site running.",
           "If you ask us for a project, the basis is the pre-contractual relationship (article 6.1.b GDPR). For security logs, the legitimate interest in protecting the site (article 6.1.f).",
           "Emails, up to one year after the last message if there is no project. If there is an engagement, for the duration of the relationship and the applicable legal periods. Security logs, for the time set by the hosting provider.",
-          "We do not sell or share data. The email provider, the hosting provider and the service that delivers the form messages (Resend) have access, only to provide the service.",
+          "We do not sell data or share it for other purposes. Plausible (if you accept analytics), Cloudflare, the email provider, the hosting provider and the service that delivers the form messages (Resend) have access, only to provide the service.",
           "The service that delivers the form messages (Resend) may process data outside the EU, under the contractual safeguards its provider offers.",
           "You can request access, rectification, erasure, objection, restriction and portability at hola@clevier.ai. We reply within one month. You can also lodge a complaint with the Spanish Data Protection Agency: aepd.es.",
           "This website is not aimed at children under 14.",
@@ -662,11 +662,11 @@ export const copy = {
       cookies: cookies({
         title: "Cookies — Clevier",
         description: "clevier.ai does not use cookies.",
-        updated: "November 2026",
+        updated: "December 2026",
         heads: ["What a cookie is", "What we use here", "Language", "If this changes", "How to delete them"],
         paras: [
           "A small file that a site saves in the browser. It is used, for example, to remember a session.",
-          "None. Neither our own nor third-party. There are no analytics, advertising or embedded videos. We only store in the browser, without a cookie, your answer to the cookie notice and your language, if you choose it with the selector.",
+          "None. Neither our own nor third-party. There is no advertising or embedded video. Analytics (Plausible, cookieless) only runs if you accept it. We store in the browser, without a cookie, your answer to the cookie notice and your language, if you choose it with the selector.",
           "The language is part of the address (for example, clevier.ai/en). Only if you choose it with the selector do we store that choice in the browser (no cookie) so we can take you to that language next time.",
           "If one day we use a cookie that is not strictly necessary, we will update this page first and, where the law requires it, ask for permission.",
           "From your browser settings you can see and delete the cookies of any site.",
