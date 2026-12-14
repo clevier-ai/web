@@ -10,7 +10,35 @@ const FROM = "Clevier Web <web@clevier.ai>";
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
+// Límite de envíos desde la propia app: ventana deslizante por IP y tope global.
+// Vive en la memoria del isolate del Worker: frena ráfagas y bots simples; el antispam fuerte es Turnstile.
+const WINDOW_MS = 10 * 60_000;
+const MAX_PER_IP = 4;
+const MAX_GLOBAL = 60; // por ventana
+const hits = new Map<string, number[]>();
+let global: number[] = [];
+
+function limited(ip: string, now = Date.now()): boolean {
+  const recent = (a: number[]) => a.filter((t) => now - t < WINDOW_MS);
+  global = recent(global);
+  const mine = recent(hits.get(ip) ?? []);
+  if (mine.length >= MAX_PER_IP || global.length >= MAX_GLOBAL) {
+    hits.set(ip, mine);
+    return true;
+  }
+  mine.push(now);
+  global.push(now);
+  hits.set(ip, mine);
+  if (hits.size > 5000) for (const [k, v] of hits) if (!recent(v).length) hits.delete(k);
+  return false;
+}
+
 export const POST: APIRoute = async ({ request }) => {
+  const ip = request.headers.get("cf-connecting-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  if (limited(ip)) {
+    return new Response("Too many requests", { status: 429, headers: { "Retry-After": "600" } });
+  }
+
   // Solo desde nuestras propias páginas.
   const origin = request.headers.get("origin");
   if (origin && new URL(origin).host !== new URL(request.url).host) return new Response("Forbidden", { status: 403 });
